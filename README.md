@@ -2,43 +2,45 @@
 
 **English** | [简体中文](./README.zh-CN.md)
 
-Lightweight, zero-permission browser shortcuts and Obsidian note templates to open any **YouTube**, **Bilibili**, **Douyin**, or **Xiaohongshu** video directly in **[Vidleaf](https://vidleaf.app/en/)** ([中文版工作台](https://vidleaf.app/)) — a browser-based video transcript reader, exact-quote search tool, and subtitle extractor.
+Lightweight, zero-permission browser shortcuts and Obsidian note templates to open any **YouTube**, **Bilibili**, **X (Twitter)**, **Douyin**, or **Xiaohongshu (RedNote)** video directly in **[Vidleaf](https://vidleaf.app/en/)** ([简体中文](https://vidleaf.app/) · [繁體中文](https://vidleaf.app/zh-Hant/) · [日本語](https://vidleaf.app/ja/) · [Português](https://vidleaf.app/pt-BR/)) — a browser-based video transcript reader, exact-quote search tool, and subtitle extractor.
 
 - **YouTube Transcript & Subtitle Extractor (English)**: [https://vidleaf.app/en/youtube-transcript](https://vidleaf.app/en/youtube-transcript)
 - **YouTube 字幕提取与时间戳导出专页（中文）**: [https://vidleaf.app/zh/youtube-transcript](https://vidleaf.app/zh/youtube-transcript)
 
-Read existing video captions in seconds **without signing in or installing heavy browser extensions**, search exact phrases in straight double quotes (such as `"fair use"`), jump back to exact video timestamps to verify context, and export either the full caption track or selected multi-row sentences as clean **SRT**, **TXT**, or **timestamped Markdown** notes for Obsidian, Notion, and academic citations. When a video has **no captions or subtitles disabled**, Vidleaf displays the video duration first and lets you confirm before running on-demand audio transcription and speaker diarization.
+Read existing video captions in seconds **without signing in, installing heavy browser extensions, or hitting a daily reading cap**, search exact phrases in straight double quotes (such as `"fair use"`), jump straight to the matching video timestamp (`?t=`), and export either the full caption track or selected multi-row sentences as clean **SRT**, **TXT**, or **timestamped Markdown** notes for Obsidian, Notion, and academic citations. When a video has **no captions or subtitles disabled**, Vidleaf displays exact duration and allowance up front and only runs audio transcription or speaker diarization after your confirmation.
 
 ## Why Use This Instead of a Heavy Browser Extension?
 
-Most "YouTube transcript" Chrome extensions request persistent `Read and change all your data on all websites` permissions just to grab a caption track, inject sidebars on every tab, and break whenever YouTube or Bilibili updates its player DOM.
+Most "YouTube transcript" Chrome extensions request persistent `Read and change all your data on all websites` permissions just to grab a caption track, inject sidebars on every tab, and break whenever YouTube, Bilibili, or X updates its player DOM.
 
 This repository gives you four zero-bloat ways to jump from a video straight to its searchable transcript and research notes:
 
 | Method | Setup | Best For |
 | :--- | :--- | :--- |
-| **1. URL Bar Domain Swap** | Zero install | Desktop & mobile browsers — replace `youtube.com` or `bilibili.com` with `vidleaf.app` in the address bar |
+| **1. URL Bar Domain Swap** | Zero install | Desktop & mobile browsers — replace `youtube.com`, `bilibili.com`, or `x.com` (`twitter.com`) with `vidleaf.app` in the address bar |
 | **2. One-Line Bookmarklet** ([`bookmarklet.js`](./bookmarklet.js)) | 1 browser bookmark | Safari, Chrome, Edge, Firefox, Arc — zero background scripts, runs only when clicked |
-| **3. Userscript** ([`vidleaf-open.user.js`](./vidleaf-open.user.js)) | Tampermonkey / Violentmonkey | Inline **Open in Vidleaf** pill next to the YouTube & Bilibili toolbar + `Alt + V` hotkey |
+| **3. Userscript** ([`vidleaf-open.user.js`](./vidleaf-open.user.js)) | Tampermonkey / Violentmonkey | Inline **Open in Vidleaf** pill on YouTube & Bilibili toolbars (floating pill on X, Shorts, Douyin, Xiaohongshu) + `Alt + V` hotkey |
 | **4. Obsidian Templates** ([`obsidian/`](./obsidian)) | Drop `.md` into Vault | Clean separation between verbatim timestamped quotes, machine translations, and your own commentary |
 
 ---
 
 ## Option 1: Built-in URL Bar Domain Swap (Zero Install)
 
-When watching a public YouTube or Bilibili video, replace `youtube.com` or `bilibili.com` with `vidleaf.app` in your browser's address bar and press `Enter`:
+When watching a public YouTube, Bilibili, or X (Twitter) video, replace `youtube.com`, `bilibili.com`, or `x.com` with `vidleaf.app` in your browser's address bar and press `Enter`:
 
 ```text
-YouTube:
-  Before: https://www.youtube.com/watch?v=zxRgfBXn6Mg
-  After:  https://www.vidleaf.app/watch?v=zxRgfBXn6Mg
+YouTube (preserves ?t= start timestamp; also works on /shorts/, /live/, /embed/):
+  Before: https://www.youtube.com/watch?v=zxRgfBXn6Mg&t=120s
+  After:  https://www.vidleaf.app/watch?v=zxRgfBXn6Mg&t=120s
 
-Bilibili (supports multi-part ?p= episodes):
+Bilibili (supports multi-part ?p=, ?t=, /bangumi/play/ep..., and ?bvid= lists):
   Before: https://www.bilibili.com/video/BV1GJ411x7h7?p=2
   After:  https://www.vidleaf.app/video/BV1GJ411x7h7?p=2
-```
 
-YouTube `/shorts/<id>` and `/live/<id>` paths also work with the same domain replacement.
+X / Twitter video posts (x.com or twitter.com):
+  Before: https://x.com/OpenAI/status/1790066875705471001
+  After:  https://vidleaf.app/OpenAI/status/1790066875705471001
+```
 
 ---
 
@@ -49,14 +51,14 @@ YouTube `/shorts/<id>` and `/live/<id>` paths also work with the same domain rep
 3. Copy the single-line `javascript:...` URL below into the bookmark's **URL** field:
 
 ```javascript
-javascript:(function(){var E='https://vidleaf.app/open?url=',H=/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|bilibili\.com|b23\.tv|douyin\.com|iesdouyin\.com|xiaohongshu\.com|xhslink\.com)$/i,s='',u='',l=location,h=(l.hostname||'').toLowerCase(),p=l.pathname||'/',q=new URLSearchParams(l.search||'');try{var m=String(getSelection()).trim().match(/https?:\/\/[^\s"'<>]+/i);if(m)s=m[0]}catch(e){}if(s){u=s}else if(H.test(h)){if(/(^|\.)(youtube\.com|youtube-nocookie\.com)$/i.test(h)){u=p==='/watch'&&q.get('v')?'https://www.youtube.com/watch?v='+encodeURIComponent(q.get('v')):/^\/(shorts|live|embed)\/[A-Za-z0-9_-]+/.test(p)?'https://www.youtube.com'+p:''}else if(h==='youtu.be'){u=p.length>1?'https://youtu.be'+p:''}else if(/(^|\.)bilibili\.com$/i.test(h)){var b=p.match(/^\/video\/(BV[A-Za-z0-9]+|av\d+)/i);if(b){var ep=q.get('p');u='https://www.bilibili.com/video/'+b[1]+(ep&&ep!=='1'?'?p='+encodeURIComponent(ep):'')}}else if(/(^|\.)(douyin\.com|iesdouyin\.com)$/i.test(h)){var d=q.get('modal_id');u=d&&/^\d+$/.test(d)?'https://www.douyin.com/video/'+d:/^\/video\/\d+/.test(p)?'https://www.douyin.com'+p:''}else if(/(^|\.)xiaohongshu\.com$/i.test(h)){u=/^\/(explore|discovery\/item)\/[A-Za-z0-9]+/.test(p)?l.href:''}else{u=l.href}}if(!u){var i=prompt('Open in Vidleaf — paste a YouTube, Bilibili, Douyin, or Xiaohongshu video URL:');if(!i||!i.trim())return;u=i.trim()}var t=E+encodeURIComponent(u),w=open(t,'_blank','noopener,noreferrer');if(!w)l.href=t})();
+javascript:(function(){var E='https://vidleaf.app/open?url=',H=/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|bilibili\.com|bilibili\.tv|biliintl\.com|b23\.tv|bili\.im|bili2233\.cn|douyin\.com|iesdouyin\.com|xiaohongshu\.com|rednote\.com|xhslink\.com|xhslink\.cn|x\.com|twitter\.com|t\.co)$/i,K=/^(i|home|explore|search|notifications|messages|settings|compose|hashtag|tos|privacy|intent|share|safety|login|logout|signup)$/i,s='',u='',l=location,h=(l.hostname||'').toLowerCase(),p=l.pathname||'/',q=new URLSearchParams(l.search||''),t=q.get('t'),tp=t&&/^[0-9hms.]+$/i.test(t)?t:'';try{var m=String(getSelection()).trim().match(/https?:\/\/[^\s"'<>]+/i);if(m)s=m[0].replace(/[.,;:!?)]+$/,'')}catch(e){}if(s){u=s}else if(H.test(h)){if(/(^|\.)(youtube\.com|youtube-nocookie\.com)$/i.test(h)){u=p==='/watch'&&q.get('v')?'https://www.youtube.com/watch?v='+encodeURIComponent(q.get('v'))+(tp?'&t='+encodeURIComponent(tp):''):/^\/(shorts|live|embed)\/[A-Za-z0-9_-]{11}\/?$/.test(p)?'https://www.youtube.com'+p.replace(/\/$/,''):''}else if(h==='youtu.be'){var y=p.replace(/^\/+|\/+$/g,'');u=/^[A-Za-z0-9_-]{11}$/.test(y)?'https://youtu.be/'+y+(tp?'?t='+encodeURIComponent(tp):''):''}else if(/(^|\.)bilibili\.com$/i.test(h)){if(/^\/(bangumi\/play\/(ep|ss)|cheese\/play\/ep)[1-9]\d*\/?$/i.test(p)){u='https://www.bilibili.com'+p.replace(/\/$/,'')}else{var b=p.match(/^\/video\/(BV[A-Za-z0-9]{10}|av\d+)/i),bv=b?b[1]:/^\/(festival|list|medialist|blackboard)\//i.test(p)&&/^BV[A-Za-z0-9]{10}$/.test(q.get('bvid')||'')?q.get('bvid'):'';if(bv){var ep=q.get('p'),qp=[];if(ep&&ep!=='1'&&/^\d+$/.test(ep))qp.push('p='+encodeURIComponent(ep));if(tp)qp.push('t='+encodeURIComponent(tp));u='https://www.bilibili.com/video/'+bv+(qp.length?'?'+qp.join('&'):'')}}}else if(/(^|\.)(bilibili\.tv|biliintl\.com)$/i.test(h)){var bi=p.match(/\/video\/([1-9]\d{0,19})\/?$/);u=bi?'https://www.bilibili.tv/en/video/'+bi[1]:''}else if(/(^|\.)(douyin\.com|iesdouyin\.com)$/i.test(h)){var d=q.get('modal_id'),dy=p.match(/^\/(?:share\/)?video\/(\d+)/);u=d&&/^\d+$/.test(d)?'https://www.douyin.com/video/'+d:dy?'https://www.douyin.com/video/'+dy[1]:''}else if(/(^|\.)(xiaohongshu|rednote)\.com$/i.test(h)){u=/^\/(explore|discovery\/item)\/[0-9a-fA-F]{24}\/?$/.test(p)?l.href:''}else if(/(^|\.)(x|twitter)\.com$/i.test(h)){var xm=p.match(/^\/(?:i(?:\/web)?\/status|statuses|([A-Za-z0-9_]{1,15})\/status(?:es)?)\/([1-9]\d{0,19})(?:\/(video|photo)\/([^/]*))?\/?$/i);if(xm&&(!xm[1]||!K.test(xm[1]))&&xm[3]!=='photo'&&!(xm[3]==='video'&&!/^[1-4]$/.test(xm[4]||'')))u='https://x.com/i/status/'+xm[2]+(xm[3]==='video'&&xm[4]!=='1'?'/video/'+xm[4]:'')}else{u=l.href}}if(!u){var i=prompt('Open in Vidleaf — paste a YouTube, Bilibili, X (Twitter), Douyin, or Xiaohongshu video URL:');if(!i||!i.trim())return;u=i.trim()}var r=E+encodeURIComponent(u),w=open(r,'_blank','noopener,noreferrer');if(!w)l.href=r})();
 ```
 
 ### Smart Bookmarklet Capabilities
 
-- **On a video page**: Normalizes YouTube (`/watch`, `/shorts/`, `/live/`, `youtu.be`), Bilibili (`BV`/`av` + multi-part `?p=` episode index), Douyin (`/video/` and feed `?modal_id=`), and Xiaohongshu links, then opens the transcript in a new tab.
+- **5-platform normalization & timestamp sync**: Recognizes YouTube (`/watch`, `/shorts/`, `/live/`, `/embed/`, `music.youtube.com`, `youtu.be`, preserving `?t=`), Bilibili (`BV`/`av` + `?p=` & `?t=`, `/bangumi/play/ep|ss`, `/cheese/play/ep`, `?bvid=` playlists, `bilibili.tv`), X / Twitter (`x.com` / `twitter.com` video posts including `/video/1..4`), Douyin (`/video/` and feed `?modal_id=`), and Xiaohongshu / RedNote.
 - **Selected link on any site**: Highlight a video URL inside a Reddit thread, Hacker News comment, blog post, or document and click the bookmarklet to open that link directly.
-- **Fallback prompt**: Clicking it on any other tab opens a quick prompt where you can paste a video URL or share link (`b23.tv`, `xhslink.com`).
+- **Fallback prompt**: Clicking it on any other tab opens a quick prompt where you can paste a video URL or short share link (`b23.tv`, `bili2233.cn`, `t.co`, `v.douyin.com`, `xhslink.com`).
 
 ---
 
@@ -64,9 +66,9 @@ javascript:(function(){var E='https://vidleaf.app/open?url=',H=/(^|\.)(youtube\.
 
 If you use a userscript manager ([Violentmonkey](https://violentmonkey.github.io/) or [Tampermonkey](https://www.tampermonkey.net/)), install [`vidleaf-open.user.js`](./vidleaf-open.user.js):
 
-1. **[Click here for 1-click Raw install (`vidleaf-open.user.js`)](https://raw.githubusercontent.com/blackmirror69/vidleaf-open/main/vidleaf-open.user.js)** (or open [`vidleaf-open.user.js`](./vidleaf-open.user.js) on GitHub and click **Raw**).
-2. Open any YouTube or Bilibili video:
-   - Click the inline **Open in Vidleaf** pill rendered next to the video toolbar (adapts to light/dark themes and SPA navigation; falls back to a dismissible corner pill on YouTube Shorts, Douyin, and Xiaohongshu).
+1. **[Click here for 1-click Raw install (`vidleaf-open.user.js` v1.1.0)](https://raw.githubusercontent.com/blackmirror69/vidleaf-open/main/vidleaf-open.user.js)** (or open [`vidleaf-open.user.js`](./vidleaf-open.user.js) on GitHub and click **Raw**).
+2. Open any YouTube, Bilibili, X (Twitter), Douyin, or Xiaohongshu video:
+   - Click the inline **Open in Vidleaf** pill rendered next to the YouTube or Bilibili video toolbar (auto-localizes across English, 简体中文, 繁體中文, 日本語, and Português; falls back to a dismissible corner pill on X video posts, YouTube Shorts, Douyin, and Xiaohongshu).
    - Press **`Alt + V`** on any supported video page to open its transcript in a new tab without touching the mouse (automatically yields when typing in search or comment inputs).
 
 ---
@@ -77,11 +79,11 @@ Copy any template from [`obsidian/`](./obsidian) into your Obsidian Vault's temp
 
 - [`obsidian/video-citation-note.md`](./obsidian/video-citation-note.md) — Core **Templates** plugin (English, zero community plugins needed).
 - [`obsidian/video-citation-note.zh-CN.md`](./obsidian/video-citation-note.zh-CN.md) — Core **Templates** plugin (Simplified Chinese / 简体中文).
-- [`obsidian/templater-vidleaf-note.md`](./obsidian/templater-vidleaf-note.md) — **Templater** plugin version: prompts for a YouTube or Bilibili URL on note creation and auto-populates YAML frontmatter (`source_url`, `vidleaf_reader`) plus a direct Vidleaf reader link.
+- [`obsidian/templater-vidleaf-note.md`](./obsidian/templater-vidleaf-note.md) — **Templater** plugin version: prompts for a YouTube, Bilibili, X (Twitter), Douyin, or Xiaohongshu URL on note creation and auto-populates YAML frontmatter (`source_url`, `vidleaf_reader`) plus a direct Vidleaf reader link.
 
 ### How It Pairs with Vidleaf's Markdown Quote Export
 
-In Vidleaf, check the exact caption rows you want to cite (merging split auto-caption fragments into complete thoughts) and click **Export → Markdown**. Vidleaf exports structured, source-linked blocks ready to paste straight into the template:
+In Vidleaf, check the exact caption rows you want to cite (merging split auto-caption fragments into complete thoughts) and click **Export → Markdown**. Vidleaf exports structured, source-linked blocks (localized across 5 UI languages) ready to paste straight into the template:
 
 ```markdown
 # Justice: What's The Right Thing To Do? Episode 01
@@ -90,7 +92,7 @@ Source: <https://www.youtube.com/watch?v=kBdfcR-8hEY>
 
 Caption source: platform human captions
 
-Exported: 2026-11-15T12:00:00+00:00 · Vidleaf
+Exported: 2026-11-27T08:00:00+00:00 · Vidleaf
 
 ## 00:01:02–00:01:12 · Michael Sandel
 
@@ -101,19 +103,22 @@ Exported: 2026-11-15T12:00:00+00:00 · Vidleaf
 
 ---
 
-## Related Vidleaf Tools & Guides (EN / 中文)
+## Related Vidleaf Tools & Guides (5 Languages)
 
-- **YouTube Transcript & Subtitle Extractor**: [English (`/en/youtube-transcript`)](https://vidleaf.app/en/youtube-transcript) · [简体中文 (`/zh/youtube-transcript`)](https://vidleaf.app/zh/youtube-transcript) — Read existing YouTube captions with no login, search exact phrases in quotes, and export full or selected tracks to SRT, TXT, or Markdown; confirm duration & allowance before transcribing videos with no captions.
-- **YouTube Video Summarizer with Timestamps**: [English (`/en/youtube-summary`)](https://vidleaf.app/en/youtube-summary) · [简体中文 (`/zh/youtube-summary`)](https://vidleaf.app/zh/youtube-summary) — Chapter outlines and timestamped key points linked back to source captions.
-- **Bilibili Subtitle Extractor**: [English (`/en/bilibili-transcript`)](https://vidleaf.app/en/bilibili-transcript) · [简体中文 (`/zh/bilibili-transcript`)](https://vidleaf.app/zh/bilibili-transcript) — Extract and export Bilibili (`BV` / `b23.tv` / multi-part `?p=`) subtitles online.
-- **Export Selected YouTube Captions to Markdown**: [English Guide](https://vidleaf.app/en/guides/youtube-transcript-to-research-notes) · [中文指南](https://vidleaf.app/zh/guides/youtube-transcript-to-research-notes) — Workflow for keeping clean multi-line quotes and source timestamps in Obsidian or Notion.
-- **Bilingual Lecture Notes Guide**: [English Guide](https://vidleaf.app/en/guides/youtube-bilingual-notes) · [中文指南](https://vidleaf.app/zh/guides/bilingual-notes) — Keep original captions, labelled machine translations, and your own study notes distinct.
-- **Public CC BY Lecture & Interview Transcripts**: [English Library (`/en/transcripts/`)](https://vidleaf.app/en/transcripts/) · [中文公开课逐字稿文库 (`/zh/transcripts/`)](https://vidleaf.app/zh/transcripts/) — Complete open-licensed lecture transcripts with timestamps.
+- **YouTube Transcript & Subtitle Extractor**: [English (`/en/youtube-transcript`)](https://vidleaf.app/en/youtube-transcript) · [简体中文 (`/zh/youtube-transcript`)](https://vidleaf.app/zh/youtube-transcript) · [繁體中文 (`/zh-Hant/youtube-transcript`)](https://vidleaf.app/zh-Hant/youtube-transcript) · [日本語 (`/ja/youtube-transcript`)](https://vidleaf.app/ja/youtube-transcript) · [Português (`/pt-BR/youtube-transcript`)](https://vidleaf.app/pt-BR/youtube-transcript)
+- **YouTube Video Summarizer with Timestamps**: [English (`/en/youtube-summary`)](https://vidleaf.app/en/youtube-summary) · [简体中文 (`/zh/youtube-summary`)](https://vidleaf.app/zh/youtube-summary) — Chapter outlines and timestamped key points linked back to verifiable source captions.
+- **Bilibili Subtitle Extractor**: [English (`/en/bilibili-transcript`)](https://vidleaf.app/en/bilibili-transcript) · [简体中文 (`/zh/bilibili-transcript`)](https://vidleaf.app/zh/bilibili-transcript) — Extract and export Bilibili (`BV` / `b23.tv` / `bili2233.cn` / `/bangumi/play/` / multi-part `?p=`) subtitles online.
+- **Online Audio & Local MP4/MOV to Text**: [English (`/en/transcribe-audio-to-text`)](https://vidleaf.app/en/transcribe-audio-to-text) · [简体中文 (`/zh/audio-to-text`)](https://vidleaf.app/zh/audio-to-text) — Extract local MP4/MOV audio in the browser without uploading video frames, review duration up front, and export SRT or TXT.
+- **How to Transcribe a YouTube Video Without Captions**: [English Guide](https://vidleaf.app/en/guides/youtube-transcript-without-captions) · [中文指南](https://vidleaf.app/zh/guides/youtube-transcript-without-captions) — Check for hidden caption tracks first, then run confirmation-gated speech transcription and speaker diarization when none exist.
+- **Search Exact Phrases Inside a YouTube Transcript**: [English Guide](https://vidleaf.app/en/guides/search-youtube-transcript) · [中文指南](https://vidleaf.app/zh/guides/search-youtube-transcript) — Locate exact quotes in straight double quotes and jump directly to the spoken timestamp.
+- **Compare YouTube Transcript Tools**: [English Guide](https://vidleaf.app/en/guides/youtube-transcript-tools-comparison) · [中文对比指南](https://vidleaf.app/zh/guides/youtube-transcript-tools-comparison) — Practical comparison of YouTube's built-in panel, `yt-dlp`, subtitle downloaders, and Vidleaf.
+- **Export Selected Captions to Markdown & Bilingual Notes**: [Research Notes (EN)](https://vidleaf.app/en/guides/youtube-transcript-to-research-notes) · [研究笔记指南 (ZH)](https://vidleaf.app/zh/guides/youtube-transcript-to-research-notes) · [Bilingual Notes (EN)](https://vidleaf.app/en/guides/youtube-bilingual-notes) · [双语笔记指南 (ZH)](https://vidleaf.app/zh/guides/bilingual-notes)
+- **Public CC BY Lecture & Interview Transcripts (72 Full Lectures)**: [English Library (`/en/transcripts/`)](https://vidleaf.app/en/transcripts/) · [中文公开课逐字稿文库 (`/zh/transcripts/`)](https://vidleaf.app/zh/transcripts/)
 
 ## Privacy & Permissions
 
 - **Zero analytics or silent background requests**: Both the bookmarklet and userscript run 100% locally in your browser and only navigate to `https://vidleaf.app/open?url=...` when you explicitly click the button or press `Alt + V`.
-- **Captions-first, transparent no-caption fallback**: Checking, searching, and exporting existing platform captions on Vidleaf is free without signing in; audio transcription and speaker detection are only started after showing video duration and receiving explicit user confirmation when a video has no available captions.
+- **Captions-first, transparent no-caption fallback**: Checking, searching, and exporting existing platform captions on Vidleaf is free without signing in and without daily reading caps; audio transcription and speaker detection are only started after showing video duration and receiving explicit confirmation when a video has no available captions.
 
 ## License
 

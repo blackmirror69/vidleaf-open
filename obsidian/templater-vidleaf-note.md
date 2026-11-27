@@ -1,11 +1,11 @@
 <%*
 /**
- * Vidleaf × Obsidian Templater Video Citation Note
+ * Vidleaf × Obsidian Templater Video Citation Note (v1.1.0)
  * Requires the Obsidian "Templater" community plugin.
- * Prompts for a YouTube, Bilibili, Douyin, or Xiaohongshu URL and automatically
+ * Prompts for a YouTube, Bilibili, X (Twitter), Douyin, or Xiaohongshu URL and automatically
  * builds both the canonical source URL and the one-click Vidleaf transcript link.
  */
-const rawInput = (await tp.system.prompt("Paste YouTube, Bilibili, Douyin, or Xiaohongshu video URL:")) || "";
+const rawInput = (await tp.system.prompt("Paste YouTube, Bilibili, X (Twitter), Douyin, or Xiaohongshu video URL:")) || "";
 const videoUrl = rawInput.trim();
 const vidleafOpenUrl = videoUrl
   ? "https://vidleaf.app/open?url=" + encodeURIComponent(videoUrl)
@@ -15,12 +15,34 @@ let directSwapUrl = "";
 try {
   const parsed = new URL(videoUrl);
   const host = parsed.hostname.toLowerCase();
-  if ((host === "www.youtube.com" || host === "youtube.com" || host === "m.youtube.com") && parsed.pathname === "/watch" && parsed.searchParams.get("v")) {
-    directSwapUrl = "https://www.vidleaf.app/watch?v=" + encodeURIComponent(parsed.searchParams.get("v"));
-  } else if ((host === "www.bilibili.com" || host === "bilibili.com") && /^\/video\/(BV[A-Za-z0-9]+|av\d+)/i.test(parsed.pathname)) {
-    const bv = parsed.pathname.match(/^\/video\/(BV[A-Za-z0-9]+|av\d+)/i)[1];
-    const p = parsed.searchParams.get("p");
-    directSwapUrl = "https://www.vidleaf.app/video/" + bv + (p && p !== "1" ? "?p=" + encodeURIComponent(p) : "");
+  const t = parsed.searchParams.get("t");
+  const tSafe = t && /^[0-9hms.]+$/i.test(t) ? t : "";
+  if (/(^|\.)youtube\.com$/.test(host)) {
+    if (parsed.pathname === "/watch" && parsed.searchParams.get("v")) {
+      directSwapUrl = "https://www.vidleaf.app/watch?v=" + encodeURIComponent(parsed.searchParams.get("v")) + (tSafe ? "&t=" + encodeURIComponent(tSafe) : "");
+    } else if (/^\/(shorts|live|embed)\/[A-Za-z0-9_-]{11}\/?$/.test(parsed.pathname)) {
+      directSwapUrl = "https://www.vidleaf.app" + parsed.pathname.replace(/\/$/, "");
+    }
+  } else if (/(^|\.)bilibili\.com$/.test(host)) {
+    if (/^\/(bangumi\/play\/(ep|ss)|cheese\/play\/ep)[1-9]\d*\/?$/i.test(parsed.pathname)) {
+      directSwapUrl = "https://www.vidleaf.app" + parsed.pathname.replace(/\/$/, "");
+    } else if (/^\/video\/(BV[A-Za-z0-9]{10}|av\d+)/i.test(parsed.pathname)) {
+      const bv = parsed.pathname.match(/^\/video\/(BV[A-Za-z0-9]{10}|av\d+)/i)[1];
+      const p = parsed.searchParams.get("p");
+      const qp = [];
+      if (p && p !== "1" && /^\d+$/.test(p)) qp.push("p=" + encodeURIComponent(p));
+      if (tSafe) qp.push("t=" + encodeURIComponent(tSafe));
+      directSwapUrl = "https://www.vidleaf.app/video/" + bv + (qp.length ? "?" + qp.join("&") : "");
+    }
+  } else if (/(^|\.)(x|twitter)\.com$/.test(host)) {
+    const xm = parsed.pathname.match(/^\/(?:i(?:\/web)?\/status|statuses|([A-Za-z0-9_]{1,15})\/status(?:es)?)\/([1-9]\d{0,19})(?:\/video\/([1-4]))?\/?$/i);
+    if (xm) {
+      const handle = xm[1] && xm[1].toLowerCase() !== "i" ? xm[1] : null;
+      const vSuffix = xm[3] && xm[3] !== "1" ? "/video/" + xm[3] : "";
+      directSwapUrl = handle
+        ? `https://vidleaf.app/${handle}/status/${xm[2]}${vSuffix}`
+        : `https://vidleaf.app/i/status/${xm[2]}${vSuffix}`;
+    }
   }
 } catch (_) {}
 -%>

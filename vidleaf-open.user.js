@@ -1,10 +1,16 @@
 // ==UserScript==
-// @name         Open in Vidleaf — YouTube & Bilibili Transcript Reader
-// @name:zh-CN   在 Vidleaf 打开 — YouTube 与 B 站字幕提取阅读快捷按钮
+// @name         Open in Vidleaf — YouTube, Bilibili & X Video Transcript Reader
+// @name:zh-CN   在 Vidleaf 打开 — YouTube、B 站与 X 视频字幕提取阅读按钮
+// @name:zh-TW   在 Vidleaf 開啟 — YouTube、Bilibili 與 X 影片字幕擷取閱讀按鈕
+// @name:ja      Vidleaf で開く — YouTube・Bilibili・X 動画字幕リーダー
+// @name:pt-BR   Abrir no Vidleaf — Leitor de Legendas para YouTube, Bilibili e X
 // @namespace    https://vidleaf.app/
-// @version      1.0.0
-// @description  Adds a clean "Open in Vidleaf" button and Alt+V shortcut on YouTube, Bilibili, Douyin, and Xiaohongshu to read, phrase-search, and export video transcripts (SRT/TXT/Markdown) with no login.
-// @description:zh-CN 在 YouTube、B 站、抖音与小红书视频页添加「在 Vidleaf 读字幕」按钮与 Alt+V 快捷键，免登录提取检索字幕并导出带时间戳的 SRT、TXT 或 Markdown 笔记。
+// @version      1.1.0
+// @description  Adds a clean "Open in Vidleaf" button and Alt+V shortcut on YouTube, Bilibili, X (Twitter), Douyin, and Xiaohongshu to read, phrase-search, and export video transcripts (SRT/TXT/Markdown) with no login.
+// @description:zh-CN 在 YouTube、B 站、X（Twitter）、抖音与小红书视频页添加「在 Vidleaf 读字幕」按钮与 Alt+V 快捷键，免登录提取检索字幕并导出带时间戳的 SRT、TXT 或 Markdown 笔记。
+// @description:zh-TW 在 YouTube、Bilibili、X（Twitter）、抖音與小紅書影片頁加入「在 Vidleaf 讀字幕」按鈕與 Alt+V 快捷鍵，免登入擷取檢索字幕並匯出附時間戳記的 SRT、TXT 或 Markdown 筆記。
+// @description:ja    YouTube・Bilibili・X・抖音・小紅書の動画ページに「Vidleaf で字幕を読む」ボタンと Alt+V ショートカットを追加し、ログインなしで字幕の検索・SRT/TXT/Markdown 出力を行えます。
+// @description:pt-BR Adiciona um botão "Abrir no Vidleaf" e atalho Alt+V no YouTube, Bilibili, X, Douyin e Xiaohongshu para ler, pesquisar frases e exportar legendas em SRT, TXT ou Markdown sem login.
 // @author       Vidleaf
 // @homepageURL  https://github.com/blackmirror69/vidleaf-open
 // @supportURL   https://vidleaf.app/en/youtube-transcript
@@ -13,8 +19,12 @@
 // @license      MIT
 // @match        *://*.youtube.com/*
 // @match        *://*.bilibili.com/*
+// @match        *://*.bilibili.tv/*
 // @match        *://*.douyin.com/*
 // @match        *://*.xiaohongshu.com/*
+// @match        *://*.rednote.com/*
+// @match        *://*.x.com/*
+// @match        *://*.twitter.com/*
 // @grant        GM_registerMenuCommand
 // @grant        GM_openInTab
 // @run-at       document-idle
@@ -27,41 +37,97 @@
   var BTN_ID = 'vidleaf-quick-open-btn';
   var FLOAT_ID = 'vidleaf-quick-open-float';
   var STYLE_ID = 'vidleaf-quick-open-style';
-  var isChinese = /^zh\b/i.test((typeof navigator !== 'undefined' && navigator.language) || '');
-  var LABEL_TEXT = isChinese ? '在 Vidleaf 读字幕' : 'Open in Vidleaf';
-  var TOOLTIP_TEXT = isChinese
-    ? '免登录提取字幕、搜原话并导出 SRT/TXT/Markdown (Alt+V)'
-    : 'Read, search & export captions as SRT/TXT/Markdown in Vidleaf (Alt+V)';
+  var X_SKIP_HANDLES = /^(i|home|explore|search|notifications|messages|settings|compose|hashtag|tos|privacy|intent|share|safety|login|logout|signup)$/i;
+
+  var navLang = ((typeof navigator !== 'undefined' && navigator.language) || 'en').toLowerCase();
+  var locale = /^zh-(hant|tw|hk|mo)/.test(navLang)
+    ? 'zh-Hant'
+    : /^zh\b/.test(navLang)
+      ? 'zh-CN'
+      : /^ja\b/.test(navLang)
+        ? 'ja'
+        : /^pt\b/.test(navLang)
+          ? 'pt-BR'
+          : 'en';
+
+  var COPY = {
+    'zh-CN': {
+      label: '在 Vidleaf 读字幕',
+      tooltip: '免登录提取字幕、搜原话并导出 SRT/TXT/Markdown (Alt+V)',
+      hide: '本次会话隐藏'
+    },
+    'zh-Hant': {
+      label: '在 Vidleaf 讀字幕',
+      tooltip: '免登入擷取字幕、搜尋原話並匯出 SRT/TXT/Markdown (Alt+V)',
+      hide: '本次工作階段隱藏'
+    },
+    ja: {
+      label: 'Vidleaf で字幕を読む',
+      tooltip: 'ログインなしで字幕検索・SRT/TXT/Markdown出力 (Alt+V)',
+      hide: 'このタブで非表示'
+    },
+    'pt-BR': {
+      label: 'Ler no Vidleaf',
+      tooltip: 'Ler, pesquisar frases e exportar SRT/TXT/Markdown sem login (Alt+V)',
+      hide: 'Ocultar nesta aba'
+    },
+    en: {
+      label: 'Open in Vidleaf',
+      tooltip: 'Read, search & export captions as SRT/TXT/Markdown in Vidleaf (Alt+V)',
+      hide: 'Hide for this tab'
+    }
+  };
+  var LABEL_TEXT = COPY[locale].label;
+  var TOOLTIP_TEXT = COPY[locale].tooltip;
+  var HIDE_TEXT = COPY[locale].hide;
 
   var dismissedForSession = false;
 
   /**
    * Normalizes a supported video page URL. Returns empty string on non-video pages
-   * (such as home feeds or search result listings) so no button is shown unnecessarily.
+   * (such as home feeds, photo posts, or search result listings) so no button is shown unnecessarily.
    */
   function resolveVideoUrl(loc) {
     var host = (loc.hostname || '').toLowerCase();
     var path = loc.pathname || '/';
     var params = new URLSearchParams(loc.search || '');
+    var t = params.get('t');
+    var tParam = t && /^[0-9hms.]+$/i.test(t) ? t : '';
 
     if (/(^|\.)youtube\.com$/i.test(host)) {
-      if (path === '/watch' && params.get('v')) {
-        return 'https://www.youtube.com/watch?v=' + encodeURIComponent(params.get('v'));
+      var v = params.get('v');
+      if (path === '/watch' && v) {
+        return 'https://www.youtube.com/watch?v=' + encodeURIComponent(v) + (tParam ? '&t=' + encodeURIComponent(tParam) : '');
       }
-      if (/^\/(shorts|live)\/[A-Za-z0-9_-]+/.test(path)) {
-        return 'https://www.youtube.com' + path;
+      if (/^\/(shorts|live|embed)\/[A-Za-z0-9_-]{11}\/?$/.test(path)) {
+        return 'https://www.youtube.com' + path.replace(/\/$/, '');
       }
       return '';
     }
 
     if (/(^|\.)bilibili\.com$/i.test(host)) {
-      var bvMatch = path.match(/^\/video\/(BV[A-Za-z0-9]+|av\d+)/i);
-      if (bvMatch) {
+      if (/^\/(bangumi\/play\/(ep|ss)|cheese\/play\/ep)[1-9]\d*\/?$/i.test(path)) {
+        return 'https://www.bilibili.com' + path.replace(/\/$/, '');
+      }
+      var bvMatch = path.match(/^\/video\/(BV[A-Za-z0-9]{10}|av\d+)/i);
+      var bvid = bvMatch
+        ? bvMatch[1]
+        : (/^\/(festival|list|medialist|blackboard)\//i.test(path) && /^BV[A-Za-z0-9]{10}$/.test(params.get('bvid') || '')
+          ? params.get('bvid')
+          : '');
+      if (bvid) {
         var ep = params.get('p');
-        var suffix = ep && ep !== '1' ? '?p=' + encodeURIComponent(ep) : '';
-        return 'https://www.bilibili.com/video/' + bvMatch[1] + suffix;
+        var qParts = [];
+        if (ep && ep !== '1' && /^\d+$/.test(ep)) qParts.push('p=' + encodeURIComponent(ep));
+        if (tParam) qParts.push('t=' + encodeURIComponent(tParam));
+        return 'https://www.bilibili.com/video/' + bvid + (qParts.length ? '?' + qParts.join('&') : '');
       }
       return '';
+    }
+
+    if (/(^|\.)bilibili\.tv$/i.test(host)) {
+      var intl = path.match(/\/video\/([1-9]\d{0,19})\/?$/);
+      return intl ? 'https://www.bilibili.tv/en/video/' + intl[1] : '';
     }
 
     if (/(^|\.)douyin\.com$/i.test(host)) {
@@ -69,17 +135,26 @@
       if (modalId && /^\d+$/.test(modalId)) {
         return 'https://www.douyin.com/video/' + modalId;
       }
-      if (/^\/video\/\d+/.test(path)) {
-        return 'https://www.douyin.com' + path;
+      var dy = path.match(/^\/(?:share\/)?video\/(\d+)/);
+      if (dy) {
+        return 'https://www.douyin.com/video/' + dy[1];
       }
       return '';
     }
 
-    if (/(^|\.)xiaohongshu\.com$/i.test(host)) {
-      if (/^\/(explore|discovery\/item)\/[A-Za-z0-9]+/.test(path)) {
+    if (/(^|\.)(xiaohongshu|rednote)\.com$/i.test(host)) {
+      if (/^\/(explore|discovery\/item)\/[0-9a-fA-F]{24}\/?$/.test(path)) {
         return loc.href;
       }
       return '';
+    }
+
+    if (/(^|\.)(x|twitter)\.com$/i.test(host)) {
+      var xm = path.match(/^\/(?:i(?:\/web)?\/status|statuses|([A-Za-z0-9_]{1,15})\/status(?:es)?)\/([1-9]\d{0,19})(?:\/(video|photo)\/([^/]*))?\/?$/i);
+      if (!xm || (xm[1] && X_SKIP_HANDLES.test(xm[1])) || xm[3] === 'photo') return '';
+      if (xm[3] === 'video' && !/^[1-4]$/.test(xm[4] || '')) return '';
+      var vIdx = xm[3] === 'video' && xm[4] !== '1' ? '/video/' + xm[4] : '';
+      return 'https://x.com/i/status/' + xm[2] + vIdx;
     }
 
     return '';
@@ -223,16 +298,17 @@
   function findInlineMountTarget() {
     var host = (window.location.hostname || '').toLowerCase();
     var path = window.location.pathname || '/';
-    if (/(^|\.)youtube\.com$/i.test(host) && path === '/watch') {
+    if (/(^|\.)youtube\.com$/i.test(host) && host !== 'music.youtube.com' && path === '/watch') {
       return (
         document.querySelector('ytd-watch-metadata #top-level-buttons-computed') ||
         document.querySelector('#above-the-fold #top-level-buttons-computed')
       );
     }
-    if (/(^|\.)bilibili\.com$/i.test(host) && /^\/video\//i.test(path)) {
+    if (/(^|\.)bilibili\.com$/i.test(host) && /^\/(video|bangumi\/play|cheese\/play|list|festival|medialist)\//i.test(path)) {
       return (
         document.querySelector('.video-toolbar-left') ||
-        document.querySelector('#arc_toolbar_report .video-toolbar-left-main')
+        document.querySelector('#arc_toolbar_report .video-toolbar-left-main') ||
+        document.querySelector('#toolbar_module .toolbar-left')
       );
     }
     return null;
@@ -271,7 +347,7 @@
       return;
     }
 
-    // Fallback floating pill for YouTube Shorts, Douyin, Xiaohongshu, or delayed toolbar loads
+    // Fallback floating pill for YouTube Shorts, X (Twitter), Douyin, Xiaohongshu, or delayed toolbar loads
     if (dismissedForSession) return;
     var pill = document.getElementById(FLOAT_ID);
     if (!pill) {
@@ -286,7 +362,7 @@
 
       var closeBtn = document.createElement('button');
       closeBtn.type = 'button';
-      closeBtn.title = isChinese ? '本次会话隐藏' : 'Hide for this tab';
+      closeBtn.title = HIDE_TEXT;
       closeBtn.textContent = '×';
       closeBtn.addEventListener('click', function (ev) {
         ev.preventDefault();

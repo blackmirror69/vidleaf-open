@@ -1,28 +1,30 @@
 /**
- * Vidleaf Quick-Open Bookmarklet (Readable Source + Minified Bookmark URL)
+ * Vidleaf Quick-Open Bookmarklet v1.1.0 (Readable Source + Minified Bookmark URL)
  * Homepage: https://vidleaf.app/
  * YouTube Transcript Tool (EN): https://vidleaf.app/en/youtube-transcript
  * YouTube Transcript Tool (ZH): https://vidleaf.app/zh/youtube-transcript
  * Repository: https://github.com/blackmirror69/vidleaf-open
  * License: MIT
  *
- * Behavior:
- * 1. If the user highlighted a URL on any page, opens that URL in Vidleaf.
- * 2. If the current tab is a video page on YouTube, Bilibili, Douyin, or Xiaohongshu,
- *    normalizes the video URL and opens it via https://vidleaf.app/open?url=...
- * 3. Otherwise prompts for a video link so the bookmarklet works from any tab.
+ * Supported platforms:
+ * - YouTube (youtube.com /watch, /shorts/, /live/, /embed/, music.youtube.com, youtu.be; preserves ?t=)
+ * - Bilibili (bilibili.com /video/BV|av + ?p= & ?t=, /bangumi/play/ep|ss, /cheese/play/ep, ?bvid= lists, bilibili.tv, b23.tv, bili2233.cn)
+ * - X / Twitter (x.com & twitter.com /<user>/status/<id>, /i/status/<id>, /video/1..4, t.co)
+ * - Douyin (douyin.com /video/<id>, /share/video/<id>, ?modal_id=<id>, v.douyin.com)
+ * - Xiaohongshu / RedNote (xiaohongshu.com, rednote.com, xhslink.com, xhslink.cn)
  */
 
-function openInVidleaf(win, doc) {
+function openInVidleaf(win) {
   var ENDPOINT = 'https://vidleaf.app/open?url=';
-  var HOST_RE = /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|bilibili\.com|b23\.tv|douyin\.com|iesdouyin\.com|xiaohongshu\.com|xhslink\.com)$/i;
+  var HOST_RE = /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|bilibili\.com|bilibili\.tv|biliintl\.com|b23\.tv|bili\.im|bili2233\.cn|douyin\.com|iesdouyin\.com|xiaohongshu\.com|rednote\.com|xhslink\.com|xhslink\.cn|x\.com|twitter\.com|t\.co)$/i;
+  var X_SKIP = /^(i|home|explore|search|notifications|messages|settings|compose|hashtag|tos|privacy|intent|share|safety|login|logout|signup)$/i;
 
   function extractSelectedUrl() {
     try {
       var sel = win.getSelection ? String(win.getSelection()).trim() : '';
       if (!sel) return '';
       var match = sel.match(/https?:\/\/[^\s"'<>]+/i);
-      return match ? match[0] : '';
+      return match ? match[0].replace(/[.,;:!?)]+$/, '') : '';
     } catch (_) {
       return '';
     }
@@ -34,48 +36,65 @@ function openInVidleaf(win, doc) {
 
     var path = loc.pathname || '/';
     var params = new URLSearchParams(loc.search || '');
+    var t = params.get('t');
+    var tParam = t && /^[0-9hms.]+$/i.test(t) ? t : '';
 
-    // YouTube: require an actual video path (/watch?v=..., /shorts/..., /live/..., /embed/...)
     if (/(^|\.)(youtube\.com|youtube-nocookie\.com)$/i.test(host)) {
-      if (path === '/watch' && params.get('v')) {
-        return 'https://www.youtube.com/watch?v=' + encodeURIComponent(params.get('v'));
+      var v = params.get('v');
+      if (path === '/watch' && v) {
+        return 'https://www.youtube.com/watch?v=' + encodeURIComponent(v) + (tParam ? '&t=' + encodeURIComponent(tParam) : '');
       }
-      if (/^\/(shorts|live|embed)\/[A-Za-z0-9_-]+/.test(path)) {
-        return 'https://www.youtube.com' + path;
+      if (/^\/(shorts|live|embed)\/[A-Za-z0-9_-]{11}\/?$/.test(path)) {
+        return 'https://www.youtube.com' + path.replace(/\/$/, '');
       }
       return '';
     }
 
     if (host === 'youtu.be') {
-      return path.length > 1 ? 'https://youtu.be' + path : '';
+      var yid = path.replace(/^\/+|\/+$/g, '');
+      return /^[A-Za-z0-9_-]{11}$/.test(yid)
+        ? 'https://youtu.be/' + yid + (tParam ? '?t=' + encodeURIComponent(tParam) : '')
+        : '';
     }
 
-    // Bilibili: preserve multi-part ?p= episode index when present
     if (/(^|\.)bilibili\.com$/i.test(host)) {
-      var bvMatch = path.match(/^\/video\/(BV[A-Za-z0-9]+|av\d+)/i);
-      if (bvMatch) {
-        var p = params.get('p');
-        var suffix = p && p !== '1' ? '?p=' + encodeURIComponent(p) : '';
-        return 'https://www.bilibili.com/video/' + bvMatch[1] + suffix;
+      if (/^\/(bangumi\/play\/(ep|ss)|cheese\/play\/ep)[1-9]\d*\/?$/i.test(path)) {
+        return 'https://www.bilibili.com' + path.replace(/\/$/, '');
+      }
+      var bvMatch = path.match(/^\/video\/(BV[A-Za-z0-9]{10}|av\d+)/i);
+      var bvid = bvMatch ? bvMatch[1] : (/^\/(festival|list|medialist|blackboard)\//i.test(path) && /^BV[A-Za-z0-9]{10}$/.test(params.get('bvid') || '') ? params.get('bvid') : '');
+      if (bvid) {
+        var ep = params.get('p');
+        var qParts = [];
+        if (ep && ep !== '1' && /^\d+$/.test(ep)) qParts.push('p=' + encodeURIComponent(ep));
+        if (tParam) qParts.push('t=' + encodeURIComponent(tParam));
+        return 'https://www.bilibili.com/video/' + bvid + (qParts.length ? '?' + qParts.join('&') : '');
       }
       return '';
     }
 
-    // Douyin: support both /video/<id> and feed modal ?modal_id=<id>
+    if (/(^|\.)(bilibili\.tv|biliintl\.com)$/i.test(host)) {
+      var intl = path.match(/\/video\/([1-9]\d{0,19})\/?$/);
+      return intl ? 'https://www.bilibili.tv/en/video/' + intl[1] : '';
+    }
+
     if (/(^|\.)(douyin\.com|iesdouyin\.com)$/i.test(host)) {
       var modalId = params.get('modal_id');
-      if (modalId && /^\d+$/.test(modalId)) {
-        return 'https://www.douyin.com/video/' + modalId;
-      }
-      if (/^\/video\/\d+/.test(path)) {
-        return 'https://www.douyin.com' + path;
-      }
-      return '';
+      if (modalId && /^\d+$/.test(modalId)) return 'https://www.douyin.com/video/' + modalId;
+      var dy = path.match(/^\/(?:share\/)?video\/(\d+)/);
+      return dy ? 'https://www.douyin.com/video/' + dy[1] : '';
     }
 
-    // Xiaohongshu & short links (b23.tv, xhslink.com): preserve full URL including tokens
-    if (/(^|\.)xiaohongshu\.com$/i.test(host)) {
-      return /^\/(explore|discovery\/item)\/[A-Za-z0-9]+/.test(path) ? loc.href : '';
+    if (/(^|\.)(xiaohongshu|rednote)\.com$/i.test(host)) {
+      return /^\/(explore|discovery\/item)\/[0-9a-fA-F]{24}\/?$/.test(path) ? loc.href : '';
+    }
+
+    if (/(^|\.)(x|twitter)\.com$/i.test(host)) {
+      var xm = path.match(/^\/(?:i(?:\/web)?\/status|statuses|([A-Za-z0-9_]{1,15})\/status(?:es)?)\/([1-9]\d{0,19})(?:\/(video|photo)\/([^/]*))?\/?$/i);
+      if (!xm || (xm[1] && X_SKIP.test(xm[1])) || xm[3] === 'photo') return '';
+      if (xm[3] === 'video' && !/^[1-4]$/.test(xm[4] || '')) return '';
+      var vIdx = xm[3] === 'video' && xm[4] !== '1' ? '/video/' + xm[4] : '';
+      return 'https://x.com/i/status/' + xm[2] + vIdx;
     }
 
     return loc.href;
@@ -83,7 +102,7 @@ function openInVidleaf(win, doc) {
 
   var targetUrl = extractSelectedUrl() || resolvePageVideoUrl(win.location);
   if (!targetUrl) {
-    var input = win.prompt('Open in Vidleaf — paste a YouTube, Bilibili, Douyin, or Xiaohongshu video URL:');
+    var input = win.prompt('Open in Vidleaf — paste a YouTube, Bilibili, X (Twitter), Douyin, or Xiaohongshu video URL:');
     if (!input || !input.trim()) return null;
     targetUrl = input.trim();
   }
@@ -99,7 +118,7 @@ function openInVidleaf(win, doc) {
 /**
  * Minified one-line Bookmarklet URL (ready to drag or paste as a browser bookmark URL):
  */
-var BOOKMARKLET_URL = "javascript:(function(){var E='https://vidleaf.app/open?url=',H=/(^|\\.)(youtube\\.com|youtu\\.be|youtube-nocookie\\.com|bilibili\\.com|b23\\.tv|douyin\\.com|iesdouyin\\.com|xiaohongshu\\.com|xhslink\\.com)$/i,s='',u='',l=location,h=(l.hostname||'').toLowerCase(),p=l.pathname||'/',q=new URLSearchParams(l.search||'');try{var m=String(getSelection()).trim().match(/https?:\\/\\/[^\\s\"'<>]+/i);if(m)s=m[0]}catch(e){}if(s){u=s}else if(H.test(h)){if(/(^|\\.)(youtube\\.com|youtube-nocookie\\.com)$/i.test(h)){u=p==='/watch'&&q.get('v')?'https://www.youtube.com/watch?v='+encodeURIComponent(q.get('v')):/^\\/(shorts|live|embed)\\/[A-Za-z0-9_-]+/.test(p)?'https://www.youtube.com'+p:''}else if(h==='youtu.be'){u=p.length>1?'https://youtu.be'+p:''}else if(/(^|\\.)bilibili\\.com$/i.test(h)){var b=p.match(/^\\/video\\/(BV[A-Za-z0-9]+|av\\d+)/i);if(b){var ep=q.get('p');u='https://www.bilibili.com/video/'+b[1]+(ep&&ep!=='1'?'?p='+encodeURIComponent(ep):'')}}else if(/(^|\\.)(douyin\\.com|iesdouyin\\.com)$/i.test(h)){var d=q.get('modal_id');u=d&&/^\\d+$/.test(d)?'https://www.douyin.com/video/'+d:/^\\/video\\/\\d+/.test(p)?'https://www.douyin.com'+p:''}else if(/(^|\\.)xiaohongshu\\.com$/i.test(h)){u=/^\\/(explore|discovery\\/item)\\/[A-Za-z0-9]+/.test(p)?l.href:''}else{u=l.href}}if(!u){var i=prompt('Open in Vidleaf — paste a YouTube, Bilibili, Douyin, or Xiaohongshu video URL:');if(!i||!i.trim())return;u=i.trim()}var t=E+encodeURIComponent(u),w=open(t,'_blank','noopener,noreferrer');if(!w)l.href=t})();";
+var BOOKMARKLET_URL = "javascript:(function(){var E='https://vidleaf.app/open?url=',H=/(^|\\.)(youtube\\.com|youtu\\.be|youtube-nocookie\\.com|bilibili\\.com|bilibili\\.tv|biliintl\\.com|b23\\.tv|bili\\.im|bili2233\\.cn|douyin\\.com|iesdouyin\\.com|xiaohongshu\\.com|rednote\\.com|xhslink\\.com|xhslink\\.cn|x\\.com|twitter\\.com|t\\.co)$/i,K=/^(i|home|explore|search|notifications|messages|settings|compose|hashtag|tos|privacy|intent|share|safety|login|logout|signup)$/i,s='',u='',l=location,h=(l.hostname||'').toLowerCase(),p=l.pathname||'/',q=new URLSearchParams(l.search||''),t=q.get('t'),tp=t&&/^[0-9hms.]+$/i.test(t)?t:'';try{var m=String(getSelection()).trim().match(/https?:\\/\\/[^\\s\"'<>]+/i);if(m)s=m[0].replace(/[.,;:!?)]+$/,'')}catch(e){}if(s){u=s}else if(H.test(h)){if(/(^|\\.)(youtube\\.com|youtube-nocookie\\.com)$/i.test(h)){u=p==='/watch'&&q.get('v')?'https://www.youtube.com/watch?v='+encodeURIComponent(q.get('v'))+(tp?'&t='+encodeURIComponent(tp):''):/^\\/(shorts|live|embed)\\/[A-Za-z0-9_-]{11}\\/?$/.test(p)?'https://www.youtube.com'+p.replace(/\\/$/,''):''}else if(h==='youtu.be'){var y=p.replace(/^\\/+|\\/+$/g,'');u=/^[A-Za-z0-9_-]{11}$/.test(y)?'https://youtu.be/'+y+(tp?'?t='+encodeURIComponent(tp):''):''}else if(/(^|\\.)bilibili\\.com$/i.test(h)){if(/^\\/(bangumi\\/play\\/(ep|ss)|cheese\\/play\\/ep)[1-9]\\d*\\/?$/i.test(p)){u='https://www.bilibili.com'+p.replace(/\\/$/,'')}else{var b=p.match(/^\\/video\\/(BV[A-Za-z0-9]{10}|av\\d+)/i),bv=b?b[1]:/^\\/(festival|list|medialist|blackboard)\\//i.test(p)&&/^BV[A-Za-z0-9]{10}$/.test(q.get('bvid')||'')?q.get('bvid'):'';if(bv){var ep=q.get('p'),qp=[];if(ep&&ep!=='1'&&/^\\d+$/.test(ep))qp.push('p='+encodeURIComponent(ep));if(tp)qp.push('t='+encodeURIComponent(tp));u='https://www.bilibili.com/video/'+bv+(qp.length?'?'+qp.join('&'):'')}}}else if(/(^|\\.)(bilibili\\.tv|biliintl\\.com)$/i.test(h)){var bi=p.match(/\\/video\\/([1-9]\\d{0,19})\\/?$/);u=bi?'https://www.bilibili.tv/en/video/'+bi[1]:''}else if(/(^|\\.)(douyin\\.com|iesdouyin\\.com)$/i.test(h)){var d=q.get('modal_id'),dy=p.match(/^\\/(?:share\\/)?video\\/(\\d+)/);u=d&&/^\\d+$/.test(d)?'https://www.douyin.com/video/'+d:dy?'https://www.douyin.com/video/'+dy[1]:''}else if(/(^|\\.)(xiaohongshu|rednote)\\.com$/i.test(h)){u=/^\\/(explore|discovery\\/item)\\/[0-9a-fA-F]{24}\\/?$/.test(p)?l.href:''}else if(/(^|\\.)(x|twitter)\\.com$/i.test(h)){var xm=p.match(/^\\/(?:i(?:\\/web)?\\/status|statuses|([A-Za-z0-9_]{1,15})\\/status(?:es)?)\\/([1-9]\\d{0,19})(?:\\/(video|photo)\\/([^/]*))?\\/?$/i);if(xm&&(!xm[1]||!K.test(xm[1]))&&xm[3]!=='photo'&&!(xm[3]==='video'&&!/^[1-4]$/.test(xm[4]||'')))u='https://x.com/i/status/'+xm[2]+(xm[3]==='video'&&xm[4]!=='1'?'/video/'+xm[4]:'')}else{u=l.href}}if(!u){var i=prompt('Open in Vidleaf — paste a YouTube, Bilibili, X (Twitter), Douyin, or Xiaohongshu video URL:');if(!i||!i.trim())return;u=i.trim()}var r=E+encodeURIComponent(u),w=open(r,'_blank','noopener,noreferrer');if(!w)l.href=r})();";
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { openInVidleaf: openInVidleaf, BOOKMARKLET_URL: BOOKMARKLET_URL };

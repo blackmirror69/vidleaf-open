@@ -14,8 +14,8 @@ tags:
 
 # {{title}}
 
-- **Original Video**: <PASTE_YOUTUBE_OR_BILIBILI_URL>
-- **Transcript Reader**: [Open in Vidleaf](https://vidleaf.app/en/youtube-transcript) *(or swap `youtube.com` / `bilibili.com` to `vidleaf.app`)*
+- **Original Video**: <PASTE_YOUTUBE_BILIBILI_X_DOUYIN_OR_XHS_URL>
+- **Transcript Reader**: [Open in Vidleaf](https://vidleaf.app/en/youtube-transcript) *(or swap `youtube.com` / `bilibili.com` / `x.com` to `vidleaf.app`)*
 
 ## Key Takeaways (My Own Words)
 
