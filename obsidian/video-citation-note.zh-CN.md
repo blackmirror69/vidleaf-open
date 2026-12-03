@@ -14,7 +14,7 @@ tags:
 
 # {{title}}
 
-- **原片链接**：<粘贴 YouTube / B站 / X (Twitter) / 抖音 / 小红书视频链接>
+- **原片链接**：<粘贴 YouTube / B站 / Facebook / X (Twitter) / 抖音 / 小红书视频链接>
 - **字幕工作台**：[在 Vidleaf 打开阅读与检索](https://vidleaf.app/zh/youtube-transcript)（或直接把网址中的 `youtube.com` / `bilibili.com` / `x.com` 替换为 `vidleaf.app`）
 
 ## 核心观点与个人思考（与原话严格区分）

@@ -2,12 +2,13 @@
 
 [English](./README.md) | **简体中文**
 
-轻量、零后台权限的浏览器快捷脚本与 Obsidian 视频引文笔记模板，支持在观看 **YouTube**、**B 站（Bilibili）**、**X（Twitter）**、**抖音** 与 **小红书（RedNote）** 视频时，一键跳转至 **[Vidleaf 视频字幕阅读工作台](https://vidleaf.app/)**（[English](https://vidleaf.app/en/) · [繁體中文](https://vidleaf.app/zh-Hant/) · [日本語](https://vidleaf.app/ja/) · [Português](https://vidleaf.app/pt-BR/)）。
+轻量、零后台权限的浏览器快捷脚本与 Obsidian 视频引文笔记模板，支持在观看 **YouTube**、**B 站（Bilibili）**、**Facebook（视频与 Reels）**、**X（Twitter）**、**抖音** 与 **小红书（RedNote）** 视频时，一键跳转至 **[Vidleaf 视频字幕阅读工作台](https://vidleaf.app/)**（[English](https://vidleaf.app/en/) · [Español](https://vidleaf.app/es/) · [繁體中文](https://vidleaf.app/zh-Hant/) · [日本語](https://vidleaf.app/ja/) · [Português](https://vidleaf.app/pt-BR/)）。
 
 - **YouTube 字幕提取与时间戳导出专页（中文）**：[https://vidleaf.app/zh/youtube-transcript](https://vidleaf.app/zh/youtube-transcript)
 - **Free YouTube Transcript & Subtitle Extractor (English)**：[https://vidleaf.app/en/youtube-transcript](https://vidleaf.app/en/youtube-transcript)
+- **Extractor de Subtítulos de YouTube (Español)**：[https://vidleaf.app/es/youtube-transcript](https://vidleaf.app/es/youtube-transcript)
 
-对于带有现成字幕的视频，**无需登录、无需安装浏览器常驻扩展、不设每日读取次数上限**即可秒速读取全文字幕，支持英文双引号精确短语检索（如 `"fair use"`）、自动携带 `?t=` 时间点跳转定位、中英双语对照与简繁切换，并可导出全轨或勾选相邻多行字幕一键导出为干净的 **SRT**、**TXT** 或带来源链接与时间范围的 **Markdown 引用笔记**（适配 Obsidian、Notion 与学术文献整理）。遇到**无字幕或创作者关闭字幕**的视频时，会先清晰展示视频时长与额度说明，经确认后再按需启动语音转写与说话人区分。
+对于带有现成字幕的视频，**无需登录、无需安装浏览器常驻扩展、不设每日读取次数上限**即可秒速读取全文字幕，支持英文双引号精确短语检索（如 `"fair use"`）、自动携带 `?t=` 时间点跳转定位、双语对照与简繁切换，并可导出全轨或勾选相邻多行字幕一键导出为干净的 **SRT**、**TXT** 或带来源链接与时间范围的 **Markdown 引用笔记**（支持 6 种界面语言标签，适配 Obsidian、Notion 与学术文献整理）。遇到**无字幕或创作者关闭字幕**的视频时，会先清晰展示视频时长与额度说明，经确认后再按需启动语音转写与说话人区分。
 
 ## 为什么做这套轻量周边工具？
 
@@ -18,8 +19,8 @@
 | 使用方式 | 安装门槛 | 适用场景 |
 | :--- | :--- | :--- |
 | **1. 地址栏域名替换** | 零安装 | 电脑与手机浏览器通用：直接把视频网址里的 `youtube.com`、`bilibili.com` 或 `x.com`（`twitter.com`）改成 `vidleaf.app` 回车 |
-| **2. 单行书签脚本**（[`bookmarklet.js`](./bookmarklet.js)） | 添加 1 个浏览器书签 | 适合 Chrome、Edge、Firefox、Arc、Safari，仅在点击时本地执行，零后台内存占用 |
-| **3. 油猴用户脚本**（[`vidleaf-open.user.js`](./vidleaf-open.user.js)） | Tampermonkey / 暴力猴 | 在 YouTube 与 B 站操作栏旁嵌入原生风「在 Vidleaf 读字幕」胶囊按钮（X、Shorts、抖音、小红书提供可关闭悬浮胶囊），并支持 `Alt + V` 快捷键 |
+| **2. 单行书签脚本**（[`bookmarklet.js`](./bookmarklet.js)） | 添加 1 个浏览器书签 | 适合 Chrome、Edge、Firefox、Arc、Safari，支持全部 6 大平台，仅在点击时本地执行，零后台内存占用 |
+| **3. 油猴用户脚本**（[`vidleaf-open.user.js`](./vidleaf-open.user.js)） | Tampermonkey / 暴力猴 | 在 YouTube 与 B 站操作栏旁嵌入原生风「在 Vidleaf 读字幕」胶囊按钮（Facebook、X、Shorts、抖音、小红书提供可关闭悬浮胶囊），支持 `Alt + V`（读字幕）与 `Alt + Shift + V`（生成总结） |
 | **4. Obsidian 引文模板**（[`obsidian/`](./obsidian)） | 复制 `.md` 到模板夹 | 将原片逐字引文、机器译文标注与个人思考严格分区，保留可点击核对的时间范围与出处 |
 
 ---
@@ -50,14 +51,14 @@ X / Twitter 视频推文（支持 x.com 与 twitter.com）：
 2. 将下方整行 `javascript:...` 代码完整复制并粘贴到书签的 **网址（URL）** 一栏保存：
 
 ```javascript
-javascript:(function(){var E='https://vidleaf.app/open?url=',H=/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|bilibili\.com|bilibili\.tv|biliintl\.com|b23\.tv|bili\.im|bili2233\.cn|douyin\.com|iesdouyin\.com|xiaohongshu\.com|rednote\.com|xhslink\.com|xhslink\.cn|x\.com|twitter\.com|t\.co)$/i,K=/^(i|home|explore|search|notifications|messages|settings|compose|hashtag|tos|privacy|intent|share|safety|login|logout|signup)$/i,s='',u='',l=location,h=(l.hostname||'').toLowerCase(),p=l.pathname||'/',q=new URLSearchParams(l.search||''),t=q.get('t'),tp=t&&/^[0-9hms.]+$/i.test(t)?t:'';try{var m=String(getSelection()).trim().match(/https?:\/\/[^\s"'<>]+/i);if(m)s=m[0].replace(/[.,;:!?)]+$/,'')}catch(e){}if(s){u=s}else if(H.test(h)){if(/(^|\.)(youtube\.com|youtube-nocookie\.com)$/i.test(h)){u=p==='/watch'&&q.get('v')?'https://www.youtube.com/watch?v='+encodeURIComponent(q.get('v'))+(tp?'&t='+encodeURIComponent(tp):''):/^\/(shorts|live|embed)\/[A-Za-z0-9_-]{11}\/?$/.test(p)?'https://www.youtube.com'+p.replace(/\/$/,''):''}else if(h==='youtu.be'){var y=p.replace(/^\/+|\/+$/g,'');u=/^[A-Za-z0-9_-]{11}$/.test(y)?'https://youtu.be/'+y+(tp?'?t='+encodeURIComponent(tp):''):''}else if(/(^|\.)bilibili\.com$/i.test(h)){if(/^\/(bangumi\/play\/(ep|ss)|cheese\/play\/ep)[1-9]\d*\/?$/i.test(p)){u='https://www.bilibili.com'+p.replace(/\/$/,'')}else{var b=p.match(/^\/video\/(BV[A-Za-z0-9]{10}|av\d+)/i),bv=b?b[1]:/^\/(festival|list|medialist|blackboard)\//i.test(p)&&/^BV[A-Za-z0-9]{10}$/.test(q.get('bvid')||'')?q.get('bvid'):'';if(bv){var ep=q.get('p'),qp=[];if(ep&&ep!=='1'&&/^\d+$/.test(ep))qp.push('p='+encodeURIComponent(ep));if(tp)qp.push('t='+encodeURIComponent(tp));u='https://www.bilibili.com/video/'+bv+(qp.length?'?'+qp.join('&'):'')}}}else if(/(^|\.)(bilibili\.tv|biliintl\.com)$/i.test(h)){var bi=p.match(/\/video\/([1-9]\d{0,19})\/?$/);u=bi?'https://www.bilibili.tv/en/video/'+bi[1]:''}else if(/(^|\.)(douyin\.com|iesdouyin\.com)$/i.test(h)){var d=q.get('modal_id'),dy=p.match(/^\/(?:share\/)?video\/(\d+)/);u=d&&/^\d+$/.test(d)?'https://www.douyin.com/video/'+d:dy?'https://www.douyin.com/video/'+dy[1]:''}else if(/(^|\.)(xiaohongshu|rednote)\.com$/i.test(h)){u=/^\/(explore|discovery\/item)\/[0-9a-fA-F]{24}\/?$/.test(p)?l.href:''}else if(/(^|\.)(x|twitter)\.com$/i.test(h)){var xm=p.match(/^\/(?:i(?:\/web)?\/status|statuses|([A-Za-z0-9_]{1,15})\/status(?:es)?)\/([1-9]\d{0,19})(?:\/(video|photo)\/([^/]*))?\/?$/i);if(xm&&(!xm[1]||!K.test(xm[1]))&&xm[3]!=='photo'&&!(xm[3]==='video'&&!/^[1-4]$/.test(xm[4]||'')))u='https://x.com/i/status/'+xm[2]+(xm[3]==='video'&&xm[4]!=='1'?'/video/'+xm[4]:'')}else{u=l.href}}if(!u){var i=prompt('Open in Vidleaf — paste a YouTube, Bilibili, X (Twitter), Douyin, or Xiaohongshu video URL:');if(!i||!i.trim())return;u=i.trim()}var r=E+encodeURIComponent(u),w=open(r,'_blank','noopener,noreferrer');if(!w)l.href=r})();
+javascript:(function(){var E='https://vidleaf.app/open?url=',H=/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|bilibili\.com|bilibili\.tv|biliintl\.com|b23\.tv|bili\.im|bili2233\.cn|facebook\.com|fb\.watch|douyin\.com|iesdouyin\.com|xiaohongshu\.com|rednote\.com|xhslink\.com|xhslink\.cn|x\.com|twitter\.com|t\.co)$/i,K=/^(i|home|explore|search|notifications|messages|settings|compose|hashtag|tos|privacy|intent|share|safety|login|logout|signup)$/i,s='',u='',l=location,h=(l.hostname||'').toLowerCase(),p=l.pathname||'/',q=new URLSearchParams(l.search||''),t=q.get('t'),tp=t&&/^[0-9hms.]+$/i.test(t)?t:'';try{var m=String(getSelection()).trim().match(/https?:\/\/[^\s"'<>]+/i);if(m)s=m[0].replace(/[.,;:!?)]+$/,'')}catch(e){}if(s){u=s}else if(H.test(h)){if(/(^|\.)(youtube\.com|youtube-nocookie\.com)$/i.test(h)){u=p==='/watch'&&q.get('v')?'https://www.youtube.com/watch?v='+encodeURIComponent(q.get('v'))+(tp?'&t='+encodeURIComponent(tp):''):/^\/(shorts|live|embed)\/[A-Za-z0-9_-]{11}\/?$/.test(p)?'https://www.youtube.com'+p.replace(/\/$/,''):''}else if(h==='youtu.be'){var y=p.replace(/^\/+|\/+$/g,'');u=/^[A-Za-z0-9_-]{11}$/.test(y)?'https://youtu.be/'+y+(tp?'?t='+encodeURIComponent(tp):''):''}else if(/(^|\.)bilibili\.com$/i.test(h)){if(/^\/(bangumi\/play\/(ep|ss)|cheese\/play\/ep)[1-9]\d*\/?$/i.test(p)){u='https://www.bilibili.com'+p.replace(/\/$/,'')}else{var b=p.match(/^\/video\/(BV[A-Za-z0-9]{10}|av\d+)/i),bv=b?b[1]:/^\/(festival|list|medialist|blackboard)\//i.test(p)&&/^BV[A-Za-z0-9]{10}$/.test(q.get('bvid')||'')?q.get('bvid'):'';if(bv){var ep=q.get('p'),qp=[];if(ep&&ep!=='1'&&/^\d+$/.test(ep))qp.push('p='+encodeURIComponent(ep));if(tp)qp.push('t='+encodeURIComponent(tp));u='https://www.bilibili.com/video/'+bv+(qp.length?'?'+qp.join('&'):'')}}}else if(/(^|\.)(bilibili\.tv|biliintl\.com)$/i.test(h)){var bi=p.match(/\/video\/([1-9]\d{0,19})\/?$/);u=bi?'https://www.bilibili.tv/en/video/'+bi[1]:''}else if(/(^|\.)facebook\.com$/i.test(h)){if(p==='/watch'||p==='/watch/'||p==='/video.php'){var fv=q.getAll('v');u=fv.length===1&&/^[1-9]\d{0,19}$/.test(fv[0])?'https://www.facebook.com/watch/?v='+fv[0]:''}else{var fm=p.match(/^\/(?:reel|[A-Za-z0-9._-]+\/videos)\/([1-9]\d{0,19})\/?$/);u=fm?'https://www.facebook.com/watch/?v='+fm[1]:/^\/share\/[vr]\/[A-Za-z0-9_-]{1,64}\/?$/.test(p)?'https://www.facebook.com'+p:''}}else if(h==='fb.watch'){u=p.replace(/^\/+|\/+$/g,'')?l.href:''}else if(/(^|\.)(douyin\.com|iesdouyin\.com)$/i.test(h)){var d=q.get('modal_id'),dy=p.match(/^\/(?:share\/)?video\/(\d+)/);u=d&&/^\d+$/.test(d)?'https://www.douyin.com/video/'+d:dy?'https://www.douyin.com/video/'+dy[1]:''}else if(/(^|\.)(xiaohongshu|rednote)\.com$/i.test(h)){u=/^\/(explore|discovery\/item)\/[0-9a-fA-F]{24}\/?$/.test(p)?l.href:''}else if(/(^|\.)(x|twitter)\.com$/i.test(h)){var xm=p.match(/^\/(?:i(?:\/web)?\/status|statuses|([A-Za-z0-9_]{1,15})\/status(?:es)?)\/([1-9]\d{0,19})(?:\/(video|photo)\/([^/]*))?\/?$/i);if(xm&&(!xm[1]||!K.test(xm[1]))&&xm[3]!=='photo'&&!(xm[3]==='video'&&!/^[1-4]$/.test(xm[4]||'')))u='https://x.com/i/status/'+xm[2]+(xm[3]==='video'&&xm[4]!=='1'?'/video/'+xm[4]:'')}else{u=l.href}}if(!u){var i=prompt('Open in Vidleaf — paste a YouTube, Bilibili, Facebook, X (Twitter), Douyin, or Xiaohongshu video URL:');if(!i||!i.trim())return;u=i.trim()}var r=E+encodeURIComponent(u),w=open(r,'_blank','noopener,noreferrer');if(!w)l.href=r})();
 ```
 
 ### 书签脚本细节特性
 
-- **五大平台与时间戳直达**：支持 YouTube（常规视频、Shorts、直播回放、`/embed/`、`music.youtube.com`、`youtu.be`，自动保留 `?t=` 时间点）、B 站（保留多 P `?p=` 与 `?t=`、番剧 `/bangumi/play/ep|ss`、课堂 `/cheese/play/`、合集 `?bvid=` 及国际版 `bilibili.tv`）、X / Twitter（`x.com` / `twitter.com` 视频推文及多视频 `/video/1..4`）、抖音（详情页与推荐流 `?modal_id=`）及小红书 / RedNote，新标签页打开不打断原片播放。
-- **支持划词跳转**：在知乎、掘金、Reddit 或文档里用鼠标选中一段视频链接文字，再点一下书签栏即可直接读取该链接字幕。
-- **任意页面兜底输入框**：在空白页或非视频页点击书签，会弹出轻量输入框供直接粘贴视频链接或 `b23.tv`、`bili2233.cn`、`t.co`、`v.douyin.com`、`xhslink.com` 等分享短链。
+- **六大平台与时间戳直达**：支持 YouTube（常规视频、Shorts、直播回放、`/embed/`、`music.youtube.com`、`youtu.be`，自动保留 `?t=` 时间点）、B 站（保留多 P `?p=` 与 `?t=`、番剧 `/bangumi/play/ep|ss`、课堂 `/cheese/play/`、合集 `?bvid=` 及国际版 `bilibili.tv`）、Facebook（公开视频 `/watch/?v=`、`/video.php?v=`、`/<主页>/videos/<id>`、Reels `/reel/<id>`、分享链 `/share/v|r/` 及 `fb.watch`）、X / Twitter（`x.com` / `twitter.com` 视频推文及多视频 `/video/1..4`）、抖音（详情页与推荐流 `?modal_id=`）及小红书 / RedNote，新标签页打开不打断原片播放。
+- **支持划词跳转与外链跳转页解包**：在知乎、掘金、CSDN、Reddit 或文档里用鼠标选中一段视频链接（即使套了 `link.zhihu.com`、`link.juejin.cn`、`l.facebook.com`、`youtube.com/redirect` 等中间跳转页也能自动剥离），再点一下书签栏即可直接读取。
+- **任意页面兜底输入框**：在空白页或非视频页点击书签，会弹出轻量输入框供直接粘贴视频链接或 `b23.tv`、`bili2233.cn`、`fb.watch`、`t.co`、`v.douyin.com`、`xhslink.com` 等分享短链。
 
 ---
 
@@ -65,10 +66,10 @@ javascript:(function(){var E='https://vidleaf.app/open?url=',H=/(^|\.)(youtube\.
 
 如果你使用 [Violentmonkey（暴力猴）](https://violentmonkey.github.io/) 或 [Tampermonkey（篡改猴）](https://www.tampermonkey.net/)：
 
-1. **[点此一键触发 Raw 安装（`vidleaf-open.user.js` v1.1.0）](https://raw.githubusercontent.com/blackmirror69/vidleaf-open/main/vidleaf-open.user.js)**（或在 GitHub 打开 [`vidleaf-open.user.js`](./vidleaf-open.user.js) 点击右上角 **Raw** 按钮）。
-2. 打开任意 YouTube、B 站、X（Twitter）、抖音或小红书视频页：
-   - 视频下方操作栏会自动出现适配深浅色模式及 5 种界面语言（简中 / 繁中 / 英文 / 日文 / 葡语）的 **「在 Vidleaf 读字幕」** 胶囊按钮（在 X 视频推文、抖音、小红书及 YouTube Shorts 页面则展示在右下角可关闭悬浮胶囊中）。
-   - 支持键盘快捷键 **`Alt + V`**（焦点在评论或搜索输入框时自动避让，不冲突）。
+1. **[点此一键触发 Raw 安装（`vidleaf-open.user.js` v1.2.0）](https://raw.githubusercontent.com/blackmirror69/vidleaf-open/main/vidleaf-open.user.js)**（或在 GitHub 打开 [`vidleaf-open.user.js`](./vidleaf-open.user.js) 点击右上角 **Raw** 按钮）。
+2. 打开任意 YouTube、B 站、Facebook、X（Twitter）、抖音或小红书视频页：
+   - 视频下方操作栏会自动出现适配深浅色模式及 **6 种界面语言**（简中 / 繁中 / 英文 / 西语 / 日文 / 葡语）的 **「在 Vidleaf 读字幕」** 胶囊按钮（在 Facebook 视频与 Reels、X 视频推文、抖音、小红书及 YouTube Shorts 页面则展示在右下角可关闭悬浮胶囊中）。
+   - 支持键盘快捷键 **`Alt + V`** 直达字幕检索，或按 **`Alt + Shift + V`**（也可在油猴菜单中点击）直达带时间戳的 AI 章节总结模式（`&goal=summary`），焦点在输入框时自动避让。
 
 ---
 
@@ -78,11 +79,11 @@ javascript:(function(){var E='https://vidleaf.app/open?url=',H=/(^|\.)(youtube\.
 
 - [`obsidian/video-citation-note.zh-CN.md`](./obsidian/video-citation-note.zh-CN.md) — 适配 Obsidian 官方核心 **Templates（模板）** 插件（简体中文，零第三方插件依赖）。
 - [`obsidian/video-citation-note.md`](./obsidian/video-citation-note.md) — 适配 Obsidian 官方核心 **Templates** 插件（英文版）。
-- [`obsidian/templater-vidleaf-note.md`](./obsidian/templater-vidleaf-note.md) — 适配 **Templater** 插件：新建笔记时弹出视频链接输入框，自动填入 YAML 属性（`source_url`、`vidleaf_reader`）并生成一键跳转 Vidleaf 阅读链接与域名替换直达链接（支持 YouTube、B 站与 X）。
+- [`obsidian/templater-vidleaf-note.md`](./obsidian/templater-vidleaf-note.md) — 适配 **Templater** 插件：新建笔记时弹出视频链接输入框（支持全部 6 大平台），自动填入 YAML 属性（`source_url`、`vidleaf_reader`）并生成一键阅读字幕链接、章节总结链接与域名替换直达链接。
 
 ### 配合 Vidleaf 的 Markdown 引用导出格式
 
-在 Vidleaf 阅读页勾选需要引用的句子（可将跨行碎句一并勾选），点击 **导出 → Markdown**，即可得到如下标准结构（支持简中、繁中、英、日、葡 5 语种标签）并直接粘贴进 Obsidian 笔记中，保持「原片原话 / 机器翻译标注 / 个人批注」清晰分离：
+在 Vidleaf 阅读页勾选需要引用的句子（可将跨行碎句一并勾选），点击 **导出 → Markdown**，即可得到如下标准结构（支持简中、繁中、英、西、日、葡 6 语种标签）并直接粘贴进 Obsidian 笔记中，保持「原片原话 / 机器翻译标注 / 个人批注」清晰分离：
 
 ```markdown
 # 哈佛大学公开课：公正（第 1 集）
@@ -91,7 +92,7 @@ javascript:(function(){var E='https://vidleaf.app/open?url=',H=/(^|\.)(youtube\.
 
 字幕来源：平台人工字幕
 
-导出时间：2026-11-27T08:00:00+00:00 · Vidleaf
+导出时间：2026-12-03T08:00:00+00:00 · Vidleaf
 
 ## 00:01:02–00:01:12 · Michael Sandel
 
@@ -102,21 +103,20 @@ javascript:(function(){var E='https://vidleaf.app/open?url=',H=/(^|\.)(youtube\.
 
 ---
 
-## 相关工具专页与实用指南（五语种直达）
+## 相关工具专页与实用指南（六语种直达）
 
-- **YouTube 字幕提取与时间戳导出**：[简体中文 (`/zh/youtube-transcript`)](https://vidleaf.app/zh/youtube-transcript) · [English (`/en/youtube-transcript`)](https://vidleaf.app/en/youtube-transcript) · [繁體中文 (`/zh-Hant/youtube-transcript`)](https://vidleaf.app/zh-Hant/youtube-transcript) · [日本語 (`/ja/youtube-transcript`)](https://vidleaf.app/ja/youtube-transcript) · [Português (`/pt-BR/youtube-transcript`)](https://vidleaf.app/pt-BR/youtube-transcript)
-- **B 站字幕提取：在线导出 TXT、SRT、Markdown**：[简体中文 (`/zh/bilibili-transcript`)](https://vidleaf.app/zh/bilibili-transcript) · [English (`/en/bilibili-transcript`)](https://vidleaf.app/en/bilibili-transcript) — 支持 BV 号、`b23.tv` / `bili2233.cn` 短链、番剧 `/bangumi/play/` 与多 P 分集字幕在线阅读与导出。
-- **YouTube 视频总结与重点回看**：[简体中文 (`/zh/youtube-summary`)](https://vidleaf.app/zh/youtube-summary) · [English (`/en/youtube-summary`)](https://vidleaf.app/en/youtube-summary) — 生成附带章节与出处时间戳的视频要点大纲。
-- **在线音频与本地 MP4/MOV 转文字**：[简体中文 (`/zh/audio-to-text`)](https://vidleaf.app/zh/audio-to-text) · [English (`/en/transcribe-audio-to-text`)](https://vidleaf.app/en/transcribe-audio-to-text) — 浏览器本地拆出 MP4/MOV 音轨（原视频不上传），预检时长与额度后导出带时间戳的 SRT 与 TXT。
-- **YouTube 视频没有字幕怎么提取文稿**：[中文无字幕兜底指南](https://vidleaf.app/zh/guides/youtube-transcript-without-captions) · [English Guide](https://vidleaf.app/en/guides/youtube-transcript-without-captions) — 先免费排查隐藏字幕轨，确认无轨后再按需语音转写与说话人区分。
-- **在 YouTube 视频字幕里精确搜原话**：[中文检索指南](https://vidleaf.app/zh/guides/search-youtube-transcript) · [English Guide](https://vidleaf.app/en/guides/search-youtube-transcript) — 用英文双引号定位关键概念出现的时间点并回看核对。
-- **YouTube 字幕提取方式选型对比**：[中文对比指南](https://vidleaf.app/zh/guides/youtube-transcript-tools-comparison) · [English Comparison](https://vidleaf.app/en/guides/youtube-transcript-tools-comparison) — 客观对比原生面板、`yt-dlp`、整轨下载站与网页阅读器的适用边界。
+- **YouTube 字幕提取与时间戳导出**：[简体中文 (`/zh/youtube-transcript`)](https://vidleaf.app/zh/youtube-transcript) · [English (`/en/youtube-transcript`)](https://vidleaf.app/en/youtube-transcript) · [Español (`/es/youtube-transcript`)](https://vidleaf.app/es/youtube-transcript) · [繁體中文 (`/zh-Hant/youtube-transcript`)](https://vidleaf.app/zh-Hant/youtube-transcript) · [日本語 (`/ja/youtube-transcript`)](https://vidleaf.app/ja/youtube-transcript) · [Português (`/pt-BR/youtube-transcript`)](https://vidleaf.app/pt-BR/youtube-transcript)
+- **B 站、抖音与小红书视频字幕转文字专页**：[B 站字幕提取 (`/zh/bilibili-transcript`)](https://vidleaf.app/zh/bilibili-transcript) · [Bilibili (EN)](https://vidleaf.app/en/bilibili-transcript) · [Bilibili (ES)](https://vidleaf.app/es/bilibili-transcript) · [抖音视频转文字 (`/zh/douyin-transcript`)](https://vidleaf.app/zh/douyin-transcript) · [小红书视频转文字 (`/zh/xiaohongshu-transcript`)](https://vidleaf.app/zh/xiaohongshu-transcript)
+- **YouTube 视频总结与重点回看**：[简体中文 (`/zh/youtube-summary`)](https://vidleaf.app/zh/youtube-summary) · [English (`/en/youtube-summary`)](https://vidleaf.app/en/youtube-summary) · [Español (`/es/youtube-summary`)](https://vidleaf.app/es/youtube-summary) — 生成附带章节与出处时间戳的视频要点大纲。
+- **在线音频与本地 MP4/MOV 转文字**：[简体中文 (`/zh/audio-to-text`)](https://vidleaf.app/zh/audio-to-text) · [English (`/en/transcribe-audio-to-text`)](https://vidleaf.app/en/transcribe-audio-to-text) · [Español (`/es/transcribe-audio-to-text`)](https://vidleaf.app/es/transcribe-audio-to-text) — 浏览器本地拆出 MP4/MOV 音轨（原视频不上传），预检时长与额度后导出带时间戳的 SRT 与 TXT。
+- **播客与多人访谈转文字（区分说话人）**：[中文播客指南](https://vidleaf.app/zh/guides/youtube-podcast-transcription) · [English Guide](https://vidleaf.app/en/guides/youtube-podcast-transcription) · [Guía en Español](https://vidleaf.app/es/guides/youtube-podcast-transcription) — 多主持人播客与长访谈的说话人区分、对齐与引文导出。
+- **无字幕视频兜底、原话检索与工具选型对比**：[无字幕转写 (ZH)](https://vidleaf.app/zh/guides/youtube-transcript-without-captions) · [搜原话指南 (ZH)](https://vidleaf.app/zh/guides/search-youtube-transcript) · [工具对比 (ZH)](https://vidleaf.app/zh/guides/youtube-transcript-tools-comparison) · [No-Caption Guide (EN)](https://vidleaf.app/en/guides/youtube-transcript-without-captions)
 - **字幕节选导出与双语学习笔记指南**：[研究笔记 (ZH)](https://vidleaf.app/zh/guides/youtube-transcript-to-research-notes) · [Research Notes (EN)](https://vidleaf.app/en/guides/youtube-transcript-to-research-notes) · [双语笔记 (ZH)](https://vidleaf.app/zh/guides/bilingual-notes) · [Bilingual Notes (EN)](https://vidleaf.app/en/guides/youtube-bilingual-notes)
-- **YouTube 公开讲座与访谈转录文库（72 篇完整公开课）**：[中文文库 (`/zh/transcripts/`)](https://vidleaf.app/zh/transcripts/) · [English Library (`/en/transcripts/`)](https://vidleaf.app/en/transcripts/)
+- **YouTube 公开讲座与访谈转录文库（72 篇完整公开课，6 语种）**：[中文文库 (`/zh/transcripts/`)](https://vidleaf.app/zh/transcripts/) · [English Library (`/en/transcripts/`)](https://vidleaf.app/en/transcripts/) · [Biblioteca en Español (`/es/transcripts/`)](https://vidleaf.app/es/transcripts/)
 
 ## 隐私与安全说明
 
-- **零统计、零静默请求**：书签脚本与油猴脚本均完全在本地浏览器运行，不收集任何浏览记录；仅在你主动点击按钮或按下 `Alt + V` 时才会打开 `https://vidleaf.app/open?url=...`。
+- **零统计、零静默请求**：书签脚本与油猴脚本均完全在本地浏览器运行，不收集任何浏览记录；仅在你主动点击按钮或按下 `Alt + V` / `Alt + Shift + V` 时才会打开 `https://vidleaf.app/open?url=...`。
 - **已有字幕优先、无字幕透明确认**：读取、检索和导出平台已有字幕免登录且不限每日次数；仅在视频无现成字幕且你查看时长并主动确认后才会使用转写与说话人识别额度。
 
 ## 开源许可

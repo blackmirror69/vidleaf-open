@@ -1,16 +1,18 @@
 // ==UserScript==
-// @name         Open in Vidleaf — YouTube, Bilibili & X Video Transcript Reader
-// @name:zh-CN   在 Vidleaf 打开 — YouTube、B 站与 X 视频字幕提取阅读按钮
-// @name:zh-TW   在 Vidleaf 開啟 — YouTube、Bilibili 與 X 影片字幕擷取閱讀按鈕
-// @name:ja      Vidleaf で開く — YouTube・Bilibili・X 動画字幕リーダー
-// @name:pt-BR   Abrir no Vidleaf — Leitor de Legendas para YouTube, Bilibili e X
+// @name         Open in Vidleaf — YouTube, Bilibili, Facebook & X Transcript Reader
+// @name:zh-CN   在 Vidleaf 打开 — YouTube、B 站、Facebook 与 X 视频字幕阅读按钮
+// @name:zh-TW   在 Vidleaf 開啟 — YouTube、Bilibili、Facebook 與 X 影片字幕閱讀按鈕
+// @name:ja      Vidleaf で開く — YouTube・Bilibili・Facebook・X 動画字幕リーダー
+// @name:pt-BR   Abrir no Vidleaf — Leitor de Legendas para YouTube, Bilibili, Facebook e X
+// @name:es      Abrir en Vidleaf — Lector de Subtítulos para YouTube, Bilibili, Facebook y X
 // @namespace    https://vidleaf.app/
-// @version      1.1.0
-// @description  Adds a clean "Open in Vidleaf" button and Alt+V shortcut on YouTube, Bilibili, X (Twitter), Douyin, and Xiaohongshu to read, phrase-search, and export video transcripts (SRT/TXT/Markdown) with no login.
-// @description:zh-CN 在 YouTube、B 站、X（Twitter）、抖音与小红书视频页添加「在 Vidleaf 读字幕」按钮与 Alt+V 快捷键，免登录提取检索字幕并导出带时间戳的 SRT、TXT 或 Markdown 笔记。
-// @description:zh-TW 在 YouTube、Bilibili、X（Twitter）、抖音與小紅書影片頁加入「在 Vidleaf 讀字幕」按鈕與 Alt+V 快捷鍵，免登入擷取檢索字幕並匯出附時間戳記的 SRT、TXT 或 Markdown 筆記。
-// @description:ja    YouTube・Bilibili・X・抖音・小紅書の動画ページに「Vidleaf で字幕を読む」ボタンと Alt+V ショートカットを追加し、ログインなしで字幕の検索・SRT/TXT/Markdown 出力を行えます。
-// @description:pt-BR Adiciona um botão "Abrir no Vidleaf" e atalho Alt+V no YouTube, Bilibili, X, Douyin e Xiaohongshu para ler, pesquisar frases e exportar legendas em SRT, TXT ou Markdown sem login.
+// @version      1.2.0
+// @description  Adds a clean "Open in Vidleaf" button and Alt+V / Alt+Shift+V shortcuts on YouTube, Bilibili, Facebook, X (Twitter), Douyin, and Xiaohongshu to read, phrase-search, summarize, and export video transcripts (SRT/TXT/Markdown) with no login.
+// @description:zh-CN 在 YouTube、B 站、Facebook、X（Twitter）、抖音与小红书视频页添加「在 Vidleaf 读字幕」按钮与 Alt+V（字幕）/ Alt+Shift+V（总结）快捷键，免登录提取检索字幕并导出 SRT、TXT 或 Markdown 笔记。
+// @description:zh-TW 在 YouTube、Bilibili、Facebook、X（Twitter）、抖音與小紅書影片頁加入「在 Vidleaf 讀字幕」按鈕與 Alt+V / Alt+Shift+V 快捷鍵，免登入擷取檢索字幕並匯出附時間戳記的 SRT、TXT 或 Markdown 筆記。
+// @description:ja    YouTube・Bilibili・Facebook・X・抖音・小紅書の動画ページに「Vidleaf で字幕を読む」ボタンと Alt+V / Alt+Shift+V ショートカットを追加し、ログインなしで字幕の検索・要約・SRT/TXT/Markdown 出力を行えます。
+// @description:pt-BR Adiciona um botão "Abrir no Vidleaf" e atalhos Alt+V / Alt+Shift+V no YouTube, Bilibili, Facebook, X, Douyin e Xiaohongshu para ler, pesquisar frases, resumir e exportar legendas em SRT, TXT ou Markdown sem login.
+// @description:es    Añade el botón "Abrir en Vidleaf" y atajos Alt+V / Alt+Shift+V en YouTube, Bilibili, Facebook, X (Twitter), Douyin y Xiaohongshu para leer, buscar citas, resumir y exportar subtítulos en SRT, TXT o Markdown sin registro.
 // @author       Vidleaf
 // @homepageURL  https://github.com/blackmirror69/vidleaf-open
 // @supportURL   https://vidleaf.app/en/youtube-transcript
@@ -20,6 +22,7 @@
 // @match        *://*.youtube.com/*
 // @match        *://*.bilibili.com/*
 // @match        *://*.bilibili.tv/*
+// @match        *://*.facebook.com/*
 // @match        *://*.douyin.com/*
 // @match        *://*.xiaohongshu.com/*
 // @match        *://*.rednote.com/*
@@ -39,45 +42,58 @@
   var STYLE_ID = 'vidleaf-quick-open-style';
   var X_SKIP_HANDLES = /^(i|home|explore|search|notifications|messages|settings|compose|hashtag|tos|privacy|intent|share|safety|login|logout|signup)$/i;
 
-  var navLang = ((typeof navigator !== 'undefined' && navigator.language) || 'en').toLowerCase();
-  var locale = /^zh-(hant|tw|hk|mo)/.test(navLang)
-    ? 'zh-Hant'
-    : /^zh\b/.test(navLang)
-      ? 'zh-CN'
-      : /^ja\b/.test(navLang)
-        ? 'ja'
-        : /^pt\b/.test(navLang)
-          ? 'pt-BR'
-          : 'en';
+  function detectLocale(rawLang) {
+    var navLang = String(rawLang || 'en').toLowerCase();
+    if (/^zh-(hant|tw|hk|mo)/.test(navLang)) return 'zh-Hant';
+    if (/^zh\b/.test(navLang)) return 'zh-CN';
+    if (/^ja\b/.test(navLang)) return 'ja';
+    if (/^pt\b/.test(navLang)) return 'pt-BR';
+    if (/^es\b/.test(navLang)) return 'es';
+    return 'en';
+  }
+
+  var locale = detectLocale((typeof navigator !== 'undefined' && navigator.language) || 'en');
 
   var COPY = {
     'zh-CN': {
       label: '在 Vidleaf 读字幕',
-      tooltip: '免登录提取字幕、搜原话并导出 SRT/TXT/Markdown (Alt+V)',
+      summaryMenu: '在 Vidleaf 生成章节总结 (Alt+Shift+V)',
+      tooltip: '免登录提取字幕、搜原话并导出 SRT/TXT/Markdown（Alt+V · 总结：Alt+Shift+V）',
       hide: '本次会话隐藏'
     },
     'zh-Hant': {
       label: '在 Vidleaf 讀字幕',
-      tooltip: '免登入擷取字幕、搜尋原話並匯出 SRT/TXT/Markdown (Alt+V)',
+      summaryMenu: '在 Vidleaf 產生章節摘要 (Alt+Shift+V)',
+      tooltip: '免登入擷取字幕、搜尋原話並匯出 SRT/TXT/Markdown（Alt+V · 摘要：Alt+Shift+V）',
       hide: '本次工作階段隱藏'
     },
     ja: {
       label: 'Vidleaf で字幕を読む',
-      tooltip: 'ログインなしで字幕検索・SRT/TXT/Markdown出力 (Alt+V)',
+      summaryMenu: 'Vidleaf で章立て要約を作成 (Alt+Shift+V)',
+      tooltip: 'ログインなしで字幕検索・SRT/TXT/Markdown出力（Alt+V・要約：Alt+Shift+V）',
       hide: 'このタブで非表示'
     },
     'pt-BR': {
       label: 'Ler no Vidleaf',
-      tooltip: 'Ler, pesquisar frases e exportar SRT/TXT/Markdown sem login (Alt+V)',
+      summaryMenu: 'Resumir no Vidleaf (Alt+Shift+V)',
+      tooltip: 'Ler, pesquisar frases e exportar SRT/TXT/Markdown sem login (Alt+V · Resumo: Alt+Shift+V)',
       hide: 'Ocultar nesta aba'
+    },
+    es: {
+      label: 'Abrir en Vidleaf',
+      summaryMenu: 'Resumir en Vidleaf (Alt+Shift+V)',
+      tooltip: 'Leer, buscar citas y exportar SRT/TXT/Markdown sin registro (Alt+V · Resumen: Alt+Shift+V)',
+      hide: 'Ocultar en esta pestaña'
     },
     en: {
       label: 'Open in Vidleaf',
-      tooltip: 'Read, search & export captions as SRT/TXT/Markdown in Vidleaf (Alt+V)',
+      summaryMenu: 'Summarize in Vidleaf (Alt+Shift+V)',
+      tooltip: 'Read, search & export captions as SRT/TXT/Markdown in Vidleaf (Alt+V · Summary: Alt+Shift+V)',
       hide: 'Hide for this tab'
     }
   };
   var LABEL_TEXT = COPY[locale].label;
+  var SUMMARY_MENU_TEXT = COPY[locale].summaryMenu;
   var TOOLTIP_TEXT = COPY[locale].tooltip;
   var HIDE_TEXT = COPY[locale].hide;
 
@@ -130,6 +146,17 @@
       return intl ? 'https://www.bilibili.tv/en/video/' + intl[1] : '';
     }
 
+    if (/(^|\.)facebook\.com$/i.test(host)) {
+      if (path === '/watch' || path === '/watch/' || path === '/video.php') {
+        var fvs = params.getAll('v');
+        return fvs.length === 1 && /^[1-9]\d{0,19}$/.test(fvs[0]) ? 'https://www.facebook.com/watch/?v=' + fvs[0] : '';
+      }
+      var fbm = path.match(/^\/(?:reel|[A-Za-z0-9._-]+\/videos)\/([1-9]\d{0,19})\/?$/);
+      if (fbm) return 'https://www.facebook.com/watch/?v=' + fbm[1];
+      if (/^\/share\/[vr]\/[A-Za-z0-9_-]{1,64}\/?$/.test(path)) return 'https://www.facebook.com' + path;
+      return '';
+    }
+
     if (/(^|\.)douyin\.com$/i.test(host)) {
       var modalId = params.get('modal_id');
       if (modalId && /^\d+$/.test(modalId)) {
@@ -160,13 +187,13 @@
     return '';
   }
 
-  function buildVidleafHref(videoUrl) {
-    return VIDLEAF_OPEN_ENDPOINT + encodeURIComponent(videoUrl);
+  function buildVidleafHref(videoUrl, goal) {
+    return VIDLEAF_OPEN_ENDPOINT + encodeURIComponent(videoUrl) + (goal === 'summary' ? '&goal=summary' : '');
   }
 
-  function launchVidleaf(videoUrl) {
+  function launchVidleaf(videoUrl, goal) {
     if (!videoUrl) return;
-    var target = buildVidleafHref(videoUrl);
+    var target = buildVidleafHref(videoUrl, goal);
     if (typeof GM_openInTab === 'function') {
       GM_openInTab(target, { active: true, insert: true });
       return;
@@ -389,17 +416,21 @@
     if (typeof GM_registerMenuCommand === 'function') {
       GM_registerMenuCommand(LABEL_TEXT + ' (Alt+V)', function () {
         var url = resolveVideoUrl(window.location) || window.location.href;
-        launchVidleaf(url);
+        launchVidleaf(url, 'transcript');
+      });
+      GM_registerMenuCommand(SUMMARY_MENU_TEXT, function () {
+        var url = resolveVideoUrl(window.location) || window.location.href;
+        launchVidleaf(url, 'summary');
       });
     }
 
     window.addEventListener('keydown', function (ev) {
-      if (ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && ev.code === 'KeyV') {
+      if (ev.altKey && !ev.ctrlKey && !ev.metaKey && ev.code === 'KeyV') {
         if (isEditableTarget(document.activeElement)) return;
         var videoUrl = resolveVideoUrl(window.location);
         if (videoUrl) {
           ev.preventDefault();
-          launchVidleaf(videoUrl);
+          launchVidleaf(videoUrl, ev.shiftKey ? 'summary' : 'transcript');
         }
       }
     });
@@ -430,6 +461,11 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { resolveVideoUrl: resolveVideoUrl, buildVidleafHref: buildVidleafHref };
+    module.exports = {
+      resolveVideoUrl: resolveVideoUrl,
+      buildVidleafHref: buildVidleafHref,
+      detectLocale: detectLocale,
+      COPY: COPY
+    };
   }
 })();

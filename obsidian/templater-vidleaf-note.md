@@ -1,15 +1,18 @@
 <%*
 /**
- * Vidleaf × Obsidian Templater Video Citation Note (v1.1.0)
+ * Vidleaf × Obsidian Templater Video Citation Note (v1.2.0)
  * Requires the Obsidian "Templater" community plugin.
- * Prompts for a YouTube, Bilibili, X (Twitter), Douyin, or Xiaohongshu URL and automatically
+ * Prompts for a YouTube, Bilibili, Facebook, X (Twitter), Douyin, or Xiaohongshu URL and automatically
  * builds both the canonical source URL and the one-click Vidleaf transcript link.
  */
-const rawInput = (await tp.system.prompt("Paste YouTube, Bilibili, X (Twitter), Douyin, or Xiaohongshu video URL:")) || "";
+const rawInput = (await tp.system.prompt("Paste YouTube, Bilibili, Facebook, X (Twitter), Douyin, or Xiaohongshu video URL:")) || "";
 const videoUrl = rawInput.trim();
 const vidleafOpenUrl = videoUrl
   ? "https://vidleaf.app/open?url=" + encodeURIComponent(videoUrl)
   : "https://vidleaf.app/en/youtube-transcript";
+const vidleafSummaryUrl = videoUrl
+  ? "https://vidleaf.app/open?url=" + encodeURIComponent(videoUrl) + "&goal=summary"
+  : "";
 
 let directSwapUrl = "";
 try {
@@ -61,7 +64,7 @@ tags:
 # <% tp.file.title %>
 
 - **Original Video**: <% videoUrl ? `<${videoUrl}>` : "*(paste video URL)*" %>
-- **Read & Search Transcript**: [Open in Vidleaf ↗](<% vidleafOpenUrl %>)<% directSwapUrl ? ` · Direct URL swap: <${directSwapUrl}>` : "" %>
+- **Read & Search Transcript**: [Open in Vidleaf ↗](<% vidleafOpenUrl %>)<% vidleafSummaryUrl ? ` · [Chapter Summary ↗](${vidleafSummaryUrl})` : "" %><% directSwapUrl ? ` · Direct URL swap: <${directSwapUrl}>` : "" %>
 
 ## Summary & Synthesis (My Own Words)
 
