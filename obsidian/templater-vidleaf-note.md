@@ -1,11 +1,11 @@
 <%*
 /**
- * Vidleaf × Obsidian Templater Video Citation Note (v1.2.0)
+ * Vidleaf × Obsidian Templater Video Citation Note (v1.3.0)
  * Requires the Obsidian "Templater" community plugin.
- * Prompts for a YouTube, Bilibili, Facebook, X (Twitter), Douyin, or Xiaohongshu URL and automatically
+ * Prompts for a YouTube, Bilibili, TikTok, Vimeo, Facebook, X (Twitter), Douyin, or Xiaohongshu URL and automatically
  * builds both the canonical source URL and the one-click Vidleaf transcript link.
  */
-const rawInput = (await tp.system.prompt("Paste YouTube, Bilibili, Facebook, X (Twitter), Douyin, or Xiaohongshu video URL:")) || "";
+const rawInput = (await tp.system.prompt("Paste YouTube, Bilibili, TikTok, Vimeo, Facebook, X (Twitter), Douyin, or Xiaohongshu video URL:")) || "";
 const videoUrl = rawInput.trim();
 const vidleafOpenUrl = videoUrl
   ? "https://vidleaf.app/open?url=" + encodeURIComponent(videoUrl)

@@ -1,18 +1,18 @@
 // ==UserScript==
-// @name         Open in Vidleaf — YouTube, Bilibili, Facebook & X Transcript Reader
-// @name:zh-CN   在 Vidleaf 打开 — YouTube、B 站、Facebook 与 X 视频字幕阅读按钮
-// @name:zh-TW   在 Vidleaf 開啟 — YouTube、Bilibili、Facebook 與 X 影片字幕閱讀按鈕
-// @name:ja      Vidleaf で開く — YouTube・Bilibili・Facebook・X 動画字幕リーダー
-// @name:pt-BR   Abrir no Vidleaf — Leitor de Legendas para YouTube, Bilibili, Facebook e X
-// @name:es      Abrir en Vidleaf — Lector de Subtítulos para YouTube, Bilibili, Facebook y X
+// @name         Open in Vidleaf — YouTube, Bilibili, TikTok, Vimeo, Facebook & X Transcript Reader
+// @name:zh-CN   在 Vidleaf 打开 — YouTube、B 站、TikTok、Vimeo、Facebook 与 X 字幕阅读按钮
+// @name:zh-TW   在 Vidleaf 開啟 — YouTube、Bilibili、TikTok、Vimeo、Facebook 與 X 字幕閱讀按鈕
+// @name:ja      Vidleaf で開く — YouTube・Bilibili・TikTok・Vimeo・Facebook・X 動画字幕リーダー
+// @name:pt-BR   Abrir no Vidleaf — Leitor de Legendas para YouTube, Bilibili, TikTok, Vimeo, Facebook e X
+// @name:es      Abrir en Vidleaf — Lector de Subtítulos para YouTube, Bilibili, TikTok, Vimeo, Facebook y X
 // @namespace    https://vidleaf.app/
-// @version      1.2.0
-// @description  Adds a clean "Open in Vidleaf" button and Alt+V / Alt+Shift+V shortcuts on YouTube, Bilibili, Facebook, X (Twitter), Douyin, and Xiaohongshu to read, phrase-search, summarize, and export video transcripts (SRT/TXT/Markdown) with no login.
-// @description:zh-CN 在 YouTube、B 站、Facebook、X（Twitter）、抖音与小红书视频页添加「在 Vidleaf 读字幕」按钮与 Alt+V（字幕）/ Alt+Shift+V（总结）快捷键，免登录提取检索字幕并导出 SRT、TXT 或 Markdown 笔记。
-// @description:zh-TW 在 YouTube、Bilibili、Facebook、X（Twitter）、抖音與小紅書影片頁加入「在 Vidleaf 讀字幕」按鈕與 Alt+V / Alt+Shift+V 快捷鍵，免登入擷取檢索字幕並匯出附時間戳記的 SRT、TXT 或 Markdown 筆記。
-// @description:ja    YouTube・Bilibili・Facebook・X・抖音・小紅書の動画ページに「Vidleaf で字幕を読む」ボタンと Alt+V / Alt+Shift+V ショートカットを追加し、ログインなしで字幕の検索・要約・SRT/TXT/Markdown 出力を行えます。
-// @description:pt-BR Adiciona um botão "Abrir no Vidleaf" e atalhos Alt+V / Alt+Shift+V no YouTube, Bilibili, Facebook, X, Douyin e Xiaohongshu para ler, pesquisar frases, resumir e exportar legendas em SRT, TXT ou Markdown sem login.
-// @description:es    Añade el botón "Abrir en Vidleaf" y atajos Alt+V / Alt+Shift+V en YouTube, Bilibili, Facebook, X (Twitter), Douyin y Xiaohongshu para leer, buscar citas, resumir y exportar subtítulos en SRT, TXT o Markdown sin registro.
+// @version      1.3.0
+// @description  Adds a clean "Open in Vidleaf" button and Alt+V / Alt+Shift+V shortcuts on YouTube, Bilibili, TikTok, Vimeo, Facebook, X (Twitter), Douyin, and Xiaohongshu to read, phrase-search, summarize, and export video transcripts (SRT/TXT/Markdown) with no login.
+// @description:zh-CN 在 YouTube、B 站、TikTok、Vimeo、Facebook、X（Twitter）、抖音与小红书视频页添加「在 Vidleaf 读字幕」按钮与 Alt+V（字幕）/ Alt+Shift+V（总结）快捷键，免登录提取检索字幕并导出 SRT、TXT 或 Markdown 笔记。
+// @description:zh-TW 在 YouTube、Bilibili、TikTok、Vimeo、Facebook、X（Twitter）、抖音與小紅書影片頁加入「在 Vidleaf 讀字幕」按鈕與 Alt+V / Alt+Shift+V 快捷鍵，免登入擷取檢索字幕並匯出附時間戳記的 SRT、TXT 或 Markdown 筆記。
+// @description:ja    YouTube・Bilibili・TikTok・Vimeo・Facebook・X・抖音・小紅書の動画ページに「Vidleaf で字幕を読む」ボタンと Alt+V / Alt+Shift+V ショートカットを追加し、ログインなしで字幕の検索・要約・SRT/TXT/Markdown 出力を行えます。
+// @description:pt-BR Adiciona um botão "Abrir no Vidleaf" e atalhos Alt+V / Alt+Shift+V no YouTube, Bilibili, TikTok, Vimeo, Facebook, X, Douyin e Xiaohongshu para ler, pesquisar frases, resumir e exportar legendas em SRT, TXT ou Markdown sem login.
+// @description:es    Añade el botón "Abrir en Vidleaf" y atajos Alt+V / Alt+Shift+V en YouTube, Bilibili, TikTok, Vimeo, Facebook, X (Twitter), Douyin y Xiaohongshu para leer, buscar citas, resumir y exportar subtítulos en SRT, TXT o Markdown sin registro.
 // @author       Vidleaf
 // @homepageURL  https://github.com/blackmirror69/vidleaf-open
 // @supportURL   https://vidleaf.app/en/youtube-transcript
@@ -22,6 +22,9 @@
 // @match        *://*.youtube.com/*
 // @match        *://*.bilibili.com/*
 // @match        *://*.bilibili.tv/*
+// @match        *://*.tiktok.com/*
+// @match        *://*.vimeo.com/*
+// @match        *://vimeo.com/*
 // @match        *://*.facebook.com/*
 // @match        *://*.douyin.com/*
 // @match        *://*.xiaohongshu.com/*
@@ -146,10 +149,37 @@
       return intl ? 'https://www.bilibili.tv/en/video/' + intl[1] : '';
     }
 
+    if (/(^|\.)tiktok\.com$/i.test(host)) {
+      if (/^\/(?:@(?:[A-Za-z0-9._-]{1,64})?\/)?photo\/[1-9]\d{0,24}\/?$/.test(path) || /^\/(?:@[A-Za-z0-9._-]{1,64}\/live|share\/live\/[1-9]\d{0,24}|live)(\/|$)/.test(path)) return '';
+      if (/^\/(?:@(?:[A-Za-z0-9._-]{1,64})?\/video\/[1-9]\d{0,24}|share\/video\/[1-9]\d{0,24}|(?:embed(?:\/v2)?|player\/v1)\/[1-9]\d{0,24}|t\/[A-Za-z0-9_-]{1,64})\/?$/.test(path)) {
+        return 'https://www.tiktok.com' + path.replace(/\/$/, '');
+      }
+      if (host === 'm.tiktok.com' && /^\/v\/[1-9]\d{0,24}(?:\.html)?\/?$/.test(path)) {
+        return 'https://m.tiktok.com' + path.replace(/\/$/, '');
+      }
+      return '';
+    }
+
+    if (/(^|\.)vimeo\.com$/i.test(host)) {
+      if (params.has('h') || /^\/(?:(?:video|videos|manage\/videos)\/)?[1-9]\d{0,19}\/[0-9a-fA-F]{6,64}\/?$/.test(path) || /^\/(review|ondemand|event)(\/|$)/.test(path)) return '';
+      if (host === 'player.vimeo.com') {
+        var pv = path.match(/^\/video\/([1-9]\d{0,19})\/?$/);
+        return pv ? 'https://vimeo.com/' + pv[1] : '';
+      }
+      var vm = path.match(/^\/(?:(?:video|videos|manage\/videos)\/|channels\/[A-Za-z0-9._-]{1,120}\/|groups\/[A-Za-z0-9._-]{1,120}\/videos\/|(?:album|showcase)\/[1-9]\d{0,19}\/video\/)?([1-9]\d{0,19})\/?$/);
+      return vm ? 'https://vimeo.com/' + vm[1] : '';
+    }
+
     if (/(^|\.)facebook\.com$/i.test(host)) {
       if (path === '/watch' || path === '/watch/' || path === '/video.php') {
         var fvs = params.getAll('v');
         return fvs.length === 1 && /^[1-9]\d{0,19}$/.test(fvs[0]) ? 'https://www.facebook.com/watch/?v=' + fvs[0] : '';
+      }
+      if (path === '/story.php') {
+        var sf = params.getAll('story_fbid'), fid = params.getAll('id');
+        return sf.length === 1 && fid.length === 1 && /^[1-9]\d{0,19}$/.test(sf[0]) && /^[1-9]\d{0,19}$/.test(fid[0])
+          ? 'https://www.facebook.com/story.php?story_fbid=' + sf[0] + '&id=' + fid[0]
+          : '';
       }
       var fbm = path.match(/^\/(?:reel|[A-Za-z0-9._-]+\/videos)\/([1-9]\d{0,19})\/?$/);
       if (fbm) return 'https://www.facebook.com/watch/?v=' + fbm[1];
