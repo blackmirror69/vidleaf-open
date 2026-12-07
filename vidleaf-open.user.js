@@ -6,7 +6,7 @@
 // @name:pt-BR   Abrir no Vidleaf — Leitor de Legendas para YouTube, Bilibili, TikTok, Vimeo, Facebook e X
 // @name:es      Abrir en Vidleaf — Lector de Subtítulos para YouTube, Bilibili, TikTok, Vimeo, Facebook y X
 // @namespace    https://vidleaf.app/
-// @version      1.3.0
+// @version      1.4.0
 // @description  Adds a clean "Open in Vidleaf" button and Alt+V / Alt+Shift+V shortcuts on YouTube, Bilibili, TikTok, Vimeo, Facebook, X (Twitter), Douyin, and Xiaohongshu to read, phrase-search, summarize, and export video transcripts (SRT/TXT/Markdown) with no login.
 // @description:zh-CN 在 YouTube、B 站、TikTok、Vimeo、Facebook、X（Twitter）、抖音与小红书视频页添加「在 Vidleaf 读字幕」按钮与 Alt+V（字幕）/ Alt+Shift+V（总结）快捷键，免登录提取检索字幕并导出 SRT、TXT 或 Markdown 笔记。
 // @description:zh-TW 在 YouTube、Bilibili、TikTok、Vimeo、Facebook、X（Twitter）、抖音與小紅書影片頁加入「在 Vidleaf 讀字幕」按鈕與 Alt+V / Alt+Shift+V 快捷鍵，免登入擷取檢索字幕並匯出附時間戳記的 SRT、TXT 或 Markdown 筆記。
