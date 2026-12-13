@@ -2,6 +2,21 @@
 
 All notable changes to `vidleaf-open` are documented in this file.
 
+## [1.5.0] - 2026-12-13
+
+### Added
+- **Expanded platform coverage from 8 to 14 video & podcast platforms (`bookmarklet.js`, `vidleaf-open.user.js` & `obsidian/`)**:
+  - **Xiaoyuzhou (小宇宙)**: Recognizes public episode pages (`xiaoyuzhoufm.com/episode/<24hex>` across `www.`, `m.`, and bare host) while returning empty on `/podcast/<24hex>` show pages so non-episode pages never show false action buttons.
+  - **Ximalaya (喜马拉雅)**: Recognizes public single tracks (`/sound/<id>`, `/selfshare/sound/<id>`, `/<uid>/sound/<id>`, `/<category>/<album>/<id>` excluding reserved slugs, and `/jt/...` wrappers, canonicalized to `https://www.ximalaya.com/sound/<id>`), `xima.tv/<code>` short links, and `/album/<id>.xml` podcast RSS feeds in pasted input, while skipping `/album/` and `/zhubo/` pages.
+  - **Apple Podcasts**: Recognizes episode links (`podcasts.apple.com` and `itunes.apple.com` `/podcast/<slug>/id<show>?i=<episode>`), preserving non-ASCII/CJK show slugs in `cleanPastedInput` while trimming glued CJK share text after `?i=<episode>`, and skipping show pages without `?i=`.
+  - **Public Podcast RSS**: `cleanPastedInput` (bookmarklet & Obsidian Templater) accepts `https?://` podcast RSS feed and `#vidleaf_ep=<16hex>` episode links (`feeds.*`, `rss.*`, `feed.*`, `.rss`/`.xml`, `/feed/podcast`, `/podcast/rss`, Substack, Anchor, Omny, Audioboom, Pinecast, Spreaker, BBC, and Ximalaya `.xml` feeds) without adding broad wildcard `@match` rules to `vidleaf-open.user.js`.
+  - **Toutiao / Xigua Video (今日头条 / 西瓜视频)**: Recognizes `toutiao.com/video/<10-25 digits>/`, `m.toutiao.com/is/<token>`, `ixigua.com/(video/)?<10-25 digits>`, and `v.ixigua.com/<token>`, excluding `/article/`, `/w/`, and `/trending/` pages.
+  - **CCTV / CNTV (央视网)**: Recognizes `cctv.com` and `cntv.cn` on-demand video pages (`/\d{4}/\d{2}/\d{2}/(VIDE|ARTI)*.s?html`, `/(v/v1/)?VIDE*.s?html`, `/video/<channel>/<32hex>`, and `?guid=<32hex>` / `?pid=<32hex>`), excluding `/live` and `/epg`.
+- **Enhanced URL parsing across existing 8 platforms**:
+  - Preserves Douyin non-ASCII/CJK search paths carrying `?modal_id=<10-25 digits>` (e.g. `https://www.douyin.com/搜索/关键词?modal_id=...`) in `cleanPastedInput` without truncating at CJK before `?modal_id=`, and resolves `v.douyin.com` short links directly.
+  - Added `bilibili://bangumi/season/ep...` and `biliintl://video/...` deep links, Xiaohongshu `/user/profile/<24hex>/<24hex>` video notes, Facebook `/reels/<id>`, `/videos/<id>`, `/<page>/videos/<slug>/<id>` and `fb.com`, TikTok `/music` exclusion, YouTube `/v/` & `/e/` paths, and single-hop redirector unwrapping (`l.facebook.com`, `youtube.com/redirect`, `link.zhihu.com`, `link.juejin.cn`, `out.reddit.com`, etc.).
+- **Documentation, npm/PyPI MCP commands & new SEO tool/guide links**: Updated `README.md` and `README.zh-CN.md` with both `uvx vidleaf-mcp` (PyPI) and `npx -y vidleaf-mcp` (npm), plus links to [Apple Podcasts Transcript](https://vidleaf.app/en/apple-podcasts-transcript), [Xiaoyuzhou Transcript](https://vidleaf.app/en/xiaoyuzhou-transcript), [Xigua & Toutiao Transcript](https://vidleaf.app/en/xigua-video-transcript), 1-on-1 comparisons (`bibigpt`, `turboscribe`, `notta`, `tingwu`, `feishu-minutes`), and Chinese Bilibili multi-part, no-caption, and exam-prep lecture guides.
+
 ## [1.4.0] - 2026-12-07
 
 ### Added

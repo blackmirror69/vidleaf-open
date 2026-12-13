@@ -1,18 +1,18 @@
 // ==UserScript==
-// @name         Open in Vidleaf — YouTube, Bilibili, TikTok, Vimeo, Facebook & X Transcript Reader
-// @name:zh-CN   在 Vidleaf 打开 — YouTube、B 站、TikTok、Vimeo、Facebook 与 X 字幕阅读按钮
-// @name:zh-TW   在 Vidleaf 開啟 — YouTube、Bilibili、TikTok、Vimeo、Facebook 與 X 字幕閱讀按鈕
-// @name:ja      Vidleaf で開く — YouTube・Bilibili・TikTok・Vimeo・Facebook・X 動画字幕リーダー
-// @name:pt-BR   Abrir no Vidleaf — Leitor de Legendas para YouTube, Bilibili, TikTok, Vimeo, Facebook e X
-// @name:es      Abrir en Vidleaf — Lector de Subtítulos para YouTube, Bilibili, TikTok, Vimeo, Facebook y X
+// @name         Open in Vidleaf — YouTube, Bilibili, TikTok, Apple Podcasts & 14-Site Transcript Reader
+// @name:zh-CN   在 Vidleaf 打开 — YouTube、B 站、小宇宙、喜马拉雅、播客与 14 平台字幕逐字稿阅读按钮
+// @name:zh-TW   在 Vidleaf 開啟 — YouTube、Bilibili、Apple Podcasts 等 14 平台字幕與逐字稿閱讀按鈕
+// @name:ja      Vidleaf で開く — YouTube・Bilibili・TikTok・Apple Podcasts 等14サイト字幕リーダー
+// @name:pt-BR   Abrir no Vidleaf — Leitor de Transcrições para YouTube, Bilibili, TikTok, Podcasts e 14 Sites
+// @name:es      Abrir en Vidleaf — Lector de Transcripciones para YouTube, Bilibili, TikTok, Podcasts y 14 Sitios
 // @namespace    https://vidleaf.app/
-// @version      1.4.0
-// @description  Adds a clean "Open in Vidleaf" button and Alt+V / Alt+Shift+V shortcuts on YouTube, Bilibili, TikTok, Vimeo, Facebook, X (Twitter), Douyin, and Xiaohongshu to read, phrase-search, summarize, and export video transcripts (SRT/TXT/Markdown) with no login.
-// @description:zh-CN 在 YouTube、B 站、TikTok、Vimeo、Facebook、X（Twitter）、抖音与小红书视频页添加「在 Vidleaf 读字幕」按钮与 Alt+V（字幕）/ Alt+Shift+V（总结）快捷键，免登录提取检索字幕并导出 SRT、TXT 或 Markdown 笔记。
-// @description:zh-TW 在 YouTube、Bilibili、TikTok、Vimeo、Facebook、X（Twitter）、抖音與小紅書影片頁加入「在 Vidleaf 讀字幕」按鈕與 Alt+V / Alt+Shift+V 快捷鍵，免登入擷取檢索字幕並匯出附時間戳記的 SRT、TXT 或 Markdown 筆記。
-// @description:ja    YouTube・Bilibili・TikTok・Vimeo・Facebook・X・抖音・小紅書の動画ページに「Vidleaf で字幕を読む」ボタンと Alt+V / Alt+Shift+V ショートカットを追加し、ログインなしで字幕の検索・要約・SRT/TXT/Markdown 出力を行えます。
-// @description:pt-BR Adiciona um botão "Abrir no Vidleaf" e atalhos Alt+V / Alt+Shift+V no YouTube, Bilibili, TikTok, Vimeo, Facebook, X, Douyin e Xiaohongshu para ler, pesquisar frases, resumir e exportar legendas em SRT, TXT ou Markdown sem login.
-// @description:es    Añade el botón "Abrir en Vidleaf" y atajos Alt+V / Alt+Shift+V en YouTube, Bilibili, TikTok, Vimeo, Facebook, X (Twitter), Douyin y Xiaohongshu para leer, buscar citas, resumir y exportar subtítulos en SRT, TXT o Markdown sin registro.
+// @version      1.5.0
+// @description  Adds a clean "Open in Vidleaf" button and Alt+V / Alt+Shift+V shortcuts across YouTube, Bilibili, TikTok, Vimeo, Facebook, X, Douyin, Xiaohongshu, Xiaoyuzhou, Ximalaya, Apple Podcasts, Toutiao/Xigua, and CCTV to read, search, summarize, and export transcripts (SRT/TXT/Markdown).
+// @description:zh-CN 在 YouTube、B 站、TikTok、Vimeo、Facebook、X、抖音、小红书、小宇宙、喜马拉雅、Apple Podcasts、今日头条/西瓜视频与央视网添加「在 Vidleaf 读字幕」按钮与 Alt+V / Alt+Shift+V 快捷键，提取检索字幕或播客逐字稿并导出 SRT、TXT、Markdown。
+// @description:zh-TW 在 YouTube、Bilibili、TikTok、Vimeo、Facebook、X、抖音、小紅書、小宇宙、喜馬拉雅、Apple Podcasts、今日頭條/西瓜視頻與央視網加入「在 Vidleaf 讀字幕」按鈕與 Alt+V / Alt+Shift+V 快捷鍵，擷取檢索字幕或逐字稿並匯出 SRT、TXT、Markdown。
+// @description:ja    YouTube・Bilibili・TikTok・Vimeo・Facebook・X・抖音・小紅書・小宇宙・喜馬拉雅・Apple Podcasts・今日頭条/西瓜動画・CCTVページに「Vidleaf で字幕を読む」ボタンと Alt+V / Alt+Shift+V ショートカットを追加し、字幕・文字起こしの検索・要約・SRT/TXT/Markdown出力を行えます。
+// @description:pt-BR Adiciona o botão "Abrir no Vidleaf" e atalhos Alt+V / Alt+Shift+V no YouTube, Bilibili, TikTok, Vimeo, Facebook, X, Douyin, Xiaohongshu, Xiaoyuzhou, Ximalaya, Apple Podcasts, Toutiao/Xigua e CCTV para ler, pesquisar, resumir e exportar transcrições em SRT, TXT ou Markdown.
+// @description:es    Añade el botón "Abrir en Vidleaf" y atajos Alt+V / Alt+Shift+V en YouTube, Bilibili, TikTok, Vimeo, Facebook, X, Douyin, Xiaohongshu, Xiaoyuzhou, Ximalaya, Apple Podcasts, Toutiao/Xigua y CCTV para leer, buscar citas, resumir y exportar transcripciones en SRT, TXT o Markdown.
 // @author       Vidleaf
 // @homepageURL  https://github.com/blackmirror69/vidleaf-open
 // @supportURL   https://vidleaf.app/en/youtube-transcript
@@ -31,6 +31,13 @@
 // @match        *://*.rednote.com/*
 // @match        *://*.x.com/*
 // @match        *://*.twitter.com/*
+// @match        *://*.xiaoyuzhoufm.com/*
+// @match        *://*.ximalaya.com/*
+// @match        *://podcasts.apple.com/*
+// @match        *://*.toutiao.com/*
+// @match        *://*.ixigua.com/*
+// @match        *://*.cctv.com/*
+// @match        *://*.cntv.cn/*
 // @grant        GM_registerMenuCommand
 // @grant        GM_openInTab
 // @run-at       document-idle
@@ -43,7 +50,9 @@
   var BTN_ID = 'vidleaf-quick-open-btn';
   var FLOAT_ID = 'vidleaf-quick-open-float';
   var STYLE_ID = 'vidleaf-quick-open-style';
-  var X_SKIP_HANDLES = /^(i|home|explore|search|notifications|messages|settings|compose|hashtag|tos|privacy|intent|share|safety|login|logout|signup)$/i;
+  var SHORT_HOST_RE = /^(?:b23\.tv|bili\.im|bili2233\.cn|vm\.tiktok\.com|vt\.tiktok\.com|fb\.watch|v\.douyin\.com|t\.co|v\.ixigua\.com|(?:www\.)?(?:xhslink\.(?:com|cn)|xima\.tv))$/i;
+  var X_SKIP_HANDLES = /^(i|home|explore|search|notifications|messages|settings|compose|hashtag|tos|privacy|intent|share|safety|login|logout|signup|account|admin|api|static)$/i;
+  var XM_RESERVED_SLUGS = /^(sound|album|albums|zhubo|selfshare|channel|revision|m-revision|jt|mobile|mobile-playpage|v1|v2|v3|tracks|download|search|live|ting|my|discovery|explore)$/;
 
   function detectLocale(rawLang) {
     var navLang = String(rawLang || 'en').toLowerCase();
@@ -102,55 +111,93 @@
 
   var dismissedForSession = false;
 
+  function parseBiliEp(p) {
+    if (!p || !/^[1-9]\d{0,3}$/.test(p)) return '';
+    var n = Number(p);
+    return n >= 2 && n <= 1000 ? String(n) : '';
+  }
+
+  function resolveXimalayaTrack(path, params, depth) {
+    var sm = path.match(/^\/(?:selfshare\/|[1-9]\d{0,19}\/)?sound\/([1-9]\d{0,19})\/?$/);
+    if (sm) return 'https://www.ximalaya.com/sound/' + sm[1];
+    var cm = path.match(/^\/([a-z][a-z0-9_-]{1,31})\/([1-9]\d{0,19})\/([1-9]\d{0,19})\/?$/);
+    if (cm && !XM_RESERVED_SLUGS.test(cm[1])) return 'https://www.ximalaya.com/sound/' + cm[3];
+    if (!depth && /^\/jt\/[A-Za-z0-9_-]{1,32}\/?$/.test(path) && params) {
+      var jts = params.getAll('jt').map(function (v) { return v.trim(); }).filter(Boolean);
+      if (jts.length === 1 && jts[0].length <= 2048 && !/[\s\x00-\x1f\x7f]/.test(jts[0])) {
+        try {
+          var iu = new URL(jts[0]);
+          if ((iu.protocol === 'http:' || iu.protocol === 'https:') && !iu.username && !iu.password && !iu.port && /^(?:(?:www|m|mobile)\.)?ximalaya\.com$/i.test(iu.hostname)) {
+            return resolveXimalayaTrack(iu.pathname || '/', iu.searchParams, 1);
+          }
+        } catch (_) {}
+      }
+    }
+    return '';
+  }
+
   /**
-   * Normalizes a supported video page URL. Returns empty string on non-video pages
-   * (such as home feeds, photo posts, or search result listings) so no button is shown unnecessarily.
+   * Normalizes a supported video or podcast episode page URL across 13 web domains.
+   * Returns empty string on non-video/show/album/live/article pages so no button is shown unnecessarily.
    */
   function resolveVideoUrl(loc) {
-    var host = (loc.hostname || '').toLowerCase();
-    var path = loc.pathname || '/';
-    var params = new URLSearchParams(loc.search || '');
+    var host = ((loc && loc.hostname) || '').toLowerCase();
+    var path = (loc && loc.pathname) || '/';
+    var search = (loc && loc.search) || '';
+    var fullHref = (loc && loc.href) || ('https://' + host + path + search);
+    if (SHORT_HOST_RE.test(host)) return path.replace(/^\/+|\/+$/g, '') ? fullHref : '';
+    var params = new URLSearchParams(search);
     var t = params.get('t');
     var tParam = t && /^[0-9hms.]+$/i.test(t) ? t : '';
 
-    if (/(^|\.)youtube\.com$/i.test(host)) {
+    if (/(^|\.)(youtube\.com|youtube-nocookie\.com)$/i.test(host)) {
       var v = params.get('v');
-      if (path === '/watch' && v) {
-        return 'https://www.youtube.com/watch?v=' + encodeURIComponent(v) + (tParam ? '&t=' + encodeURIComponent(tParam) : '');
+      if ((path === '/watch' || path === '/watch/') && v && /^[A-Za-z0-9_-]{11}$/.test(v) && !/^BV1[0-9A-Za-z]{8}$/.test(v)) {
+        return 'https://www.youtube.com/watch?v=' + v + (tParam ? '&t=' + encodeURIComponent(tParam) : '');
       }
-      if (/^\/(shorts|live|embed)\/[A-Za-z0-9_-]{11}\/?$/.test(path)) {
+      if (/^\/(shorts|live|embed|v|e)\/[A-Za-z0-9_-]{11}\/?$/.test(path)) {
         return 'https://www.youtube.com' + path.replace(/\/$/, '');
       }
       return '';
     }
 
-    if (/(^|\.)bilibili\.com$/i.test(host)) {
-      if (/^\/(bangumi\/play\/(ep|ss)|cheese\/play\/ep)[1-9]\d*\/?$/i.test(path)) {
-        return 'https://www.bilibili.com' + path.replace(/\/$/, '');
-      }
-      var bvMatch = path.match(/^\/video\/(BV[A-Za-z0-9]{10}|av\d+)/i);
-      var bvid = bvMatch
-        ? bvMatch[1]
-        : (/^\/(festival|list|medialist|blackboard)\//i.test(path) && /^BV[A-Za-z0-9]{10}$/.test(params.get('bvid') || '')
-          ? params.get('bvid')
-          : '');
-      if (bvid) {
-        var ep = params.get('p');
-        var qParts = [];
-        if (ep && ep !== '1' && /^\d+$/.test(ep)) qParts.push('p=' + encodeURIComponent(ep));
-        if (tParam) qParts.push('t=' + encodeURIComponent(tParam));
-        return 'https://www.bilibili.com/video/' + bvid + (qParts.length ? '?' + qParts.join('&') : '');
-      }
-      return '';
+    if (host === 'youtu.be') {
+      var yid = path.replace(/^\/+|\/+$/g, '');
+      return /^[A-Za-z0-9_-]{11}$/.test(yid) && !/^BV1[0-9A-Za-z]{8}$/.test(yid)
+        ? 'https://youtu.be/' + yid + (tParam ? '?t=' + encodeURIComponent(tParam) : '')
+        : '';
     }
 
-    if (/(^|\.)bilibili\.tv$/i.test(host)) {
-      var intl = path.match(/\/video\/([1-9]\d{0,19})\/?$/);
+    if (/(^|\.)bilibili\.com$/i.test(host)) {
+      var bg = path.match(/^\/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}\/)?((?:bangumi\/play\/(?:ep|ss)|cheese\/play\/ep)[1-9]\d{0,19})\/?$/i);
+      if (bg) return 'https://www.bilibili.com/' + bg[1].toLowerCase();
+      var bvMatch = path.match(/^\/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}\/)?(?:video\/)?(BV[0-9A-Za-z]{10}|av[1-9]\d{0,19})(?:\/p=([1-9]\d{0,3}))?\/?$/i);
+      var rawBid = bvMatch
+        ? bvMatch[1]
+        : (/^\/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}\/)?(?:list\/watchlater|(?:festival|list|medialist|blackboard)\/)/i.test(path) && /^BV[0-9A-Za-z]{10}$/.test(params.get('bvid') || '')
+          ? params.get('bvid')
+          : '');
+      if (!rawBid) return '';
+      var bvid = rawBid.slice(0, 2).toLowerCase() === 'bv' ? 'BV' + rawBid.slice(2) : 'av' + rawBid.slice(2);
+      var pathP = bvMatch && bvMatch[2] ? bvMatch[2] : '';
+      var queryP = params.get('p') || '';
+      if (pathP && queryP && pathP !== queryP) return '';
+      var pRaw = pathP || queryP;
+      var ep = parseBiliEp(pRaw);
+      if (pRaw && pRaw !== '1' && !ep) return '';
+      var qParts = [];
+      if (ep) qParts.push('p=' + ep);
+      if (tParam) qParts.push('t=' + encodeURIComponent(tParam));
+      return 'https://www.bilibili.com/video/' + bvid + (qParts.length ? '?' + qParts.join('&') : '');
+    }
+
+    if (/(^|\.)(bilibili\.tv|biliintl\.com)$/i.test(host)) {
+      var intl = path.match(/^(?:\/[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2})?\/video\/([1-9]\d{0,19})\/?$/);
       return intl ? 'https://www.bilibili.tv/en/video/' + intl[1] : '';
     }
 
     if (/(^|\.)tiktok\.com$/i.test(host)) {
-      if (/^\/(?:@(?:[A-Za-z0-9._-]{1,64})?\/)?photo\/[1-9]\d{0,24}\/?$/.test(path) || /^\/(?:@[A-Za-z0-9._-]{1,64}\/live|share\/live\/[1-9]\d{0,24}|live)(\/|$)/.test(path)) return '';
+      if (/^\/(?:@(?:[A-Za-z0-9._-]{1,64})?\/)?photo\/[1-9]\d{0,24}\/?$/.test(path) || /^\/(?:@[A-Za-z0-9._-]{1,64}\/live|share\/live\/[1-9]\d{0,24}|live|music)(\/|$)/.test(path)) return '';
       if (/^\/(?:@(?:[A-Za-z0-9._-]{1,64})?\/video\/[1-9]\d{0,24}|share\/video\/[1-9]\d{0,24}|(?:embed(?:\/v2)?|player\/v1)\/[1-9]\d{0,24}|t\/[A-Za-z0-9_-]{1,64})\/?$/.test(path)) {
         return 'https://www.tiktok.com' + path.replace(/\/$/, '');
       }
@@ -160,7 +207,7 @@
       return '';
     }
 
-    if (/(^|\.)vimeo\.com$/i.test(host)) {
+    if (/^(?:(?:www|m|player)\.)?vimeo\.com$/i.test(host)) {
       if (params.has('h') || /^\/(?:(?:video|videos|manage\/videos)\/)?[1-9]\d{0,19}\/[0-9a-fA-F]{6,64}\/?$/.test(path) || /^\/(review|ondemand|event)(\/|$)/.test(path)) return '';
       if (host === 'player.vimeo.com') {
         var pv = path.match(/^\/video\/([1-9]\d{0,19})\/?$/);
@@ -170,7 +217,7 @@
       return vm ? 'https://vimeo.com/' + vm[1] : '';
     }
 
-    if (/(^|\.)facebook\.com$/i.test(host)) {
+    if (/^(?:(?:www|m|web|mbasic)\.)?(?:facebook|fb)\.com$/i.test(host)) {
       if (path === '/watch' || path === '/watch/' || path === '/video.php') {
         var fvs = params.getAll('v');
         return fvs.length === 1 && /^[1-9]\d{0,19}$/.test(fvs[0]) ? 'https://www.facebook.com/watch/?v=' + fvs[0] : '';
@@ -181,37 +228,78 @@
           ? 'https://www.facebook.com/story.php?story_fbid=' + sf[0] + '&id=' + fid[0]
           : '';
       }
-      var fbm = path.match(/^\/(?:reel|[A-Za-z0-9._-]+\/videos)\/([1-9]\d{0,19})\/?$/);
+      var fbm = path.match(/^\/(?:reels?|videos|(?:[A-Za-z0-9._~-]|%[0-9A-Fa-f]{2}){1,160}\/videos(?:\/(?:[A-Za-z0-9._~-]|%[0-9A-Fa-f]{2}){1,160})?)\/([1-9]\d{0,19})\/?$/);
       if (fbm) return 'https://www.facebook.com/watch/?v=' + fbm[1];
       if (/^\/share\/[vr]\/[A-Za-z0-9_-]{1,64}\/?$/.test(path)) return 'https://www.facebook.com' + path;
       return '';
     }
 
-    if (/(^|\.)douyin\.com$/i.test(host)) {
-      var modalId = params.get('modal_id');
-      if (modalId && /^\d+$/.test(modalId)) {
-        return 'https://www.douyin.com/video/' + modalId;
-      }
-      var dy = path.match(/^\/(?:share\/)?video\/(\d+)/);
-      if (dy) {
-        return 'https://www.douyin.com/video/' + dy[1];
+    if (/^(?:(?:www|m)\.)?(?:douyin|iesdouyin)\.com$/i.test(host)) {
+      var dy = path.match(/^\/(?:share\/)?video\/(\d{10,25})\/?$/);
+      if (dy) return 'https://www.douyin.com/video/' + dy[1];
+      if (/^(?:(?:www|m)\.)?douyin\.com$/i.test(host) && !/^\/(?:share\/)?(?:video|note)(\/|$)/i.test(path)) {
+        var mds = params.getAll('modal_id');
+        if (mds.length === 1 && /^\d{10,25}$/.test(mds[0])) return 'https://www.douyin.com/video/' + mds[0];
       }
       return '';
     }
 
-    if (/(^|\.)(xiaohongshu|rednote)\.com$/i.test(host)) {
-      if (/^\/(explore|discovery\/item)\/[0-9a-fA-F]{24}\/?$/.test(path)) {
-        return loc.href;
+    if (/^(?:(?:www|m)\.)?(?:xiaohongshu|rednote)\.com$/i.test(host)) {
+      if (/^\/(?:explore|discovery\/item|user\/profile\/[0-9a-fA-F]{24})\/[0-9a-fA-F]{24}\/?$/.test(path)) {
+        return fullHref;
       }
       return '';
     }
 
-    if (/(^|\.)(x|twitter)\.com$/i.test(host)) {
+    if (/^(?:(?:www|m|mobile)\.)?(?:x|twitter)\.com$/i.test(host)) {
       var xm = path.match(/^\/(?:i(?:\/web)?\/status|statuses|([A-Za-z0-9_]{1,15})\/status(?:es)?)\/([1-9]\d{0,19})(?:\/(video|photo)\/([^/]*))?\/?$/i);
       if (!xm || (xm[1] && X_SKIP_HANDLES.test(xm[1])) || xm[3] === 'photo') return '';
       if (xm[3] === 'video' && !/^[1-4]$/.test(xm[4] || '')) return '';
       var vIdx = xm[3] === 'video' && xm[4] !== '1' ? '/video/' + xm[4] : '';
       return 'https://x.com/i/status/' + xm[2] + vIdx;
+    }
+
+    if (/^(?:(?:www|m)\.)?xiaoyuzhoufm\.com$/i.test(host)) {
+      var xym = path.match(/^\/episode\/([0-9a-fA-F]{24})\/?$/);
+      return xym ? 'https://www.xiaoyuzhoufm.com/episode/' + xym[1].toLowerCase() : '';
+    }
+
+    if (/^(?:(?:www|m|mobile)\.)?ximalaya\.com$/i.test(host)) {
+      return resolveXimalayaTrack(path, params, 0);
+    }
+
+    if (host === 'podcasts.apple.com' || host === 'itunes.apple.com') {
+      var apm = path.match(/^(?:\/([A-Za-z]{2}))?\/podcast\/(?:[^/?#\s<>\x22\x27\x60\[\](){}]+\/)?id([1-9]\d{4,14})\/?$/);
+      var iv = params.getAll('i');
+      return apm && iv.length === 1 && /^[1-9]\d{5,19}$/.test(iv[0])
+        ? 'https://podcasts.apple.com/' + (apm[1] || 'us').toLowerCase() + '/podcast/id' + apm[2] + '?i=' + iv[0]
+        : '';
+    }
+
+    if (/^(?:(?:www|m)\.)?(?:toutiao|ixigua)\.com$/i.test(host)) {
+      if (/toutiao\.com$/i.test(host)) {
+        var ttv = path.match(/^\/video\/(\d{10,25})\/?$/);
+        if (ttv) return 'https://www.toutiao.com/video/' + ttv[1] + '/';
+        return /^\/is\/[A-Za-z0-9_-]{1,64}\/?$/.test(path) ? 'https://' + host + path : '';
+      }
+      var xgv = path.match(/^\/(?:video\/)?(\d{10,25})\/?$/);
+      return xgv ? 'https://www.ixigua.com/' + xgv[1] : '';
+    }
+
+    if (/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*(?:cctv\.com|cntv\.cn)$/i.test(host)) {
+      if (/^\/(?:live|epg)(\/|$)/i.test(path)) return '';
+      var cd = path.match(/^\/(\d{4}\/\d{2}\/\d{2}\/VIDE[A-Za-z0-9]{10,40}\.s?html)$/);
+      if (cd) return 'https://' + host + '/' + cd[1];
+      var cv1 = path.match(/^\/(?:v\/v1\/)?(VIDE[A-Za-z0-9]{10,40})\.s?html$/);
+      if (cv1) return 'https://tv.cctv.com/v/v1/' + cv1[1] + '.html';
+      var cgv = path.match(/^\/video\/[A-Za-z0-9_-]{1,32}\/([0-9a-fA-F]{32})\/?$/);
+      if (cgv) return 'https://app.cctv.com/special/m/livevod/index.html?guid=' + cgv[1].toLowerCase();
+      var gs = params.getAll('guid').map(function (v) { return v.trim(); }).filter(Boolean);
+      var ps = params.getAll('pid').map(function (v) { return v.trim(); }).filter(Boolean);
+      var gId = gs.length === 1 && /^[0-9a-fA-F]{32}$/.test(gs[0]) ? gs[0] : (ps.length === 1 && /^[0-9a-fA-F]{32}$/.test(ps[0]) ? ps[0] : '');
+      if (gId) return 'https://app.cctv.com/special/m/livevod/index.html?guid=' + gId.toLowerCase();
+      var ca = path.match(/^\/(\d{4}\/\d{2}\/\d{2}\/ARTI[A-Za-z0-9]{10,40}\.s?html)$/);
+      return ca && /^[a-z0-9]{1,24}\.(?:cctv\.com|cntv\.cn)$/.test(host) ? 'https://' + host + '/' + ca[1] : '';
     }
 
     return '';
