@@ -11,7 +11,7 @@ tags:
   - source/video
   - vidleaf
 ---
-<!-- Vidleaf × Obsidian 视频与播客引文笔记模板 (v1.5.0) — https://github.com/blackmirror69/vidleaf-open -->
+<!-- Vidleaf × Obsidian 视频与播客引文笔记模板 (v1.6.0) — https://github.com/blackmirror69/vidleaf-open -->
 
 # {{title}}
 
@@ -27,7 +27,7 @@ tags:
 ## 原片 / 播客逐字引文（Vidleaf 勾选导出）
 
 > [!tip] 引用规范说明
-> 在 [Vidleaf 字幕工作台](https://vidleaf.app/zh/youtube-transcript)（或 [小宇宙播客转文字](https://vidleaf.app/zh/xiaoyuzhou-transcript) / [Apple Podcasts 转文字](https://vidleaf.app/zh/apple-podcasts-transcript)）中用英文双引号搜索原话短语，勾选跨行完整句子后点击 **导出 → Markdown**，将导出的时间戳段落直接粘贴在下方，即可完整保留时间范围、说话人标注、双语对照与出处回看链接。
+> 在 [Vidleaf 字幕工作台](https://vidleaf.app/zh/youtube-transcript)（或 [播客转文字](https://vidleaf.app/zh/podcast-transcript) / [喜马拉雅转文字](https://vidleaf.app/zh/ximalaya-transcript) / [小宇宙播客转文字](https://vidleaf.app/zh/xiaoyuzhou-transcript) / [Apple Podcasts 转文字](https://vidleaf.app/zh/apple-podcasts-transcript)）中用英文双引号搜索原话短语，勾选跨行完整句子后点击 **导出 → Markdown**，将导出的时间戳段落直接粘贴在下方，即可完整保留时间范围、说话人标注、双语对照与出处回看链接。
 
 ## 00:00:00–00:00:00 · 说话人
 

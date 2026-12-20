@@ -6,8 +6,8 @@
 // @name:pt-BR   Abrir no Vidleaf — Leitor de Transcrições para YouTube, Bilibili, TikTok, Podcasts e 14 Sites
 // @name:es      Abrir en Vidleaf — Lector de Transcripciones para YouTube, Bilibili, TikTok, Podcasts y 14 Sitios
 // @namespace    https://vidleaf.app/
-// @version      1.5.0
-// @description  Adds a clean "Open in Vidleaf" button and Alt+V / Alt+Shift+V shortcuts across YouTube, Bilibili, TikTok, Vimeo, Facebook, X, Douyin, Xiaohongshu, Xiaoyuzhou, Ximalaya, Apple Podcasts, Toutiao/Xigua, and CCTV to read, search, summarize, and export transcripts (SRT/TXT/Markdown).
+// @version      1.6.0
+// @description  Adds a clean "Open in Vidleaf" button and Alt+V / Alt+Shift+V shortcuts across YouTube, Bilibili, TikTok, Vimeo, Facebook, X, Douyin, Xiaohongshu, Xiaoyuzhou, Ximalaya, Apple Podcasts, Toutiao/Xigua, CCTV, and Filmot video pages to read, search, summarize, and export transcripts (SRT/TXT/Markdown).
 // @description:zh-CN 在 YouTube、B 站、TikTok、Vimeo、Facebook、X、抖音、小红书、小宇宙、喜马拉雅、Apple Podcasts、今日头条/西瓜视频与央视网添加「在 Vidleaf 读字幕」按钮与 Alt+V / Alt+Shift+V 快捷键，提取检索字幕或播客逐字稿并导出 SRT、TXT、Markdown。
 // @description:zh-TW 在 YouTube、Bilibili、TikTok、Vimeo、Facebook、X、抖音、小紅書、小宇宙、喜馬拉雅、Apple Podcasts、今日頭條/西瓜視頻與央視網加入「在 Vidleaf 讀字幕」按鈕與 Alt+V / Alt+Shift+V 快捷鍵，擷取檢索字幕或逐字稿並匯出 SRT、TXT、Markdown。
 // @description:ja    YouTube・Bilibili・TikTok・Vimeo・Facebook・X・抖音・小紅書・小宇宙・喜馬拉雅・Apple Podcasts・今日頭条/西瓜動画・CCTVページに「Vidleaf で字幕を読む」ボタンと Alt+V / Alt+Shift+V ショートカットを追加し、字幕・文字起こしの検索・要約・SRT/TXT/Markdown出力を行えます。
@@ -20,6 +20,11 @@
 // @updateURL    https://raw.githubusercontent.com/blackmirror69/vidleaf-open/main/vidleaf-open.user.js
 // @license      MIT
 // @match        *://*.youtube.com/*
+// @match        *://youtube.com/*
+// @match        *://filmot.com/video/*
+// @match        *://www.filmot.com/video/*
+// @match        *://filmot.com/sidebyside/*
+// @match        *://www.filmot.com/sidebyside/*
 // @match        *://*.bilibili.com/*
 // @match        *://*.bilibili.tv/*
 // @match        *://*.tiktok.com/*
@@ -27,12 +32,16 @@
 // @match        *://vimeo.com/*
 // @match        *://*.facebook.com/*
 // @match        *://*.douyin.com/*
+// @match        *://jingxuan.douyin.com/m/video/*
+// @match        *://*.iesdouyin.com/xg/video/*
+// @match        *://iesdouyin.com/xg/video/*
 // @match        *://*.xiaohongshu.com/*
 // @match        *://*.rednote.com/*
 // @match        *://*.x.com/*
 // @match        *://*.twitter.com/*
 // @match        *://*.xiaoyuzhoufm.com/*
 // @match        *://*.ximalaya.com/*
+// @match        *://*.ximalaya.com/gatekeeper/podcast-share/sound/*
 // @match        *://podcasts.apple.com/*
 // @match        *://*.toutiao.com/*
 // @match        *://*.ixigua.com/*
@@ -118,7 +127,7 @@
   }
 
   function resolveXimalayaTrack(path, params, depth) {
-    var sm = path.match(/^\/(?:selfshare\/|[1-9]\d{0,19}\/)?sound\/([1-9]\d{0,19})\/?$/);
+    var sm = path.match(/^\/(?:selfshare\/|gatekeeper\/podcast-share\/|[1-9]\d{0,19}\/)?sound\/([1-9]\d{0,19})\/?$/);
     if (sm) return 'https://www.ximalaya.com/sound/' + sm[1];
     var cm = path.match(/^\/([a-z][a-z0-9_-]{1,31})\/([1-9]\d{0,19})\/([1-9]\d{0,19})\/?$/);
     if (cm && !XM_RESERVED_SLUGS.test(cm[1])) return 'https://www.ximalaya.com/sound/' + cm[3];
@@ -126,8 +135,9 @@
       var jts = params.getAll('jt').map(function (v) { return v.trim(); }).filter(Boolean);
       if (jts.length === 1 && jts[0].length <= 2048 && !/[\s\x00-\x1f\x7f]/.test(jts[0])) {
         try {
-          var iu = new URL(jts[0]);
-          if ((iu.protocol === 'http:' || iu.protocol === 'https:') && !iu.username && !iu.password && !iu.port && /^(?:(?:www|m|mobile)\.)?ximalaya\.com$/i.test(iu.hostname)) {
+          var am = jts[0].match(/^https?:\/\/([^/?#]+)/i);
+          var iu = am && !/[:@\\]/.test(am[1]) ? new URL(jts[0]) : null;
+          if (iu && (iu.protocol === 'http:' || iu.protocol === 'https:') && !iu.username && !iu.password && /^(?:(?:www|m|mobile)\.)?ximalaya\.com$/i.test(iu.hostname)) {
             return resolveXimalayaTrack(iu.pathname || '/', iu.searchParams, 1);
           }
         } catch (_) {}
@@ -158,7 +168,19 @@
       if (/^\/(shorts|live|embed|v|e)\/[A-Za-z0-9_-]{11}\/?$/.test(path)) {
         return 'https://www.youtube.com' + path.replace(/\/$/, '');
       }
+      if (/^(?:(?:www|m)\.)?youtube\.com$/i.test(host) && !params.has('v')) {
+        var ybm = path.match(/^\/([A-Za-z0-9_-]{11})\/?$/);
+        if (ybm && /[A-Z0-9_-]/.test(ybm[1]) && !/^BV1[0-9A-Za-z]{8}$/.test(ybm[1])) {
+          return 'https://www.youtube.com/watch?v=' + ybm[1];
+        }
+      }
       return '';
+    }
+
+    if (/^(?:www\.)?filmot\.com$/i.test(host)) {
+      if (/(?:^|\/)(?:\.\.|%2e%2e)(?:\/|$)/i.test(path)) return '';
+      var fm = path.match(/^\/(?:video|sidebyside)\/([A-Za-z0-9_-]{11})(?:\/[^\\]*)?$/);
+      return fm && !/^BV1[0-9A-Za-z]{8}$/.test(fm[1]) ? 'https://www.youtube.com/watch?v=' + fm[1] : '';
     }
 
     if (host === 'youtu.be') {
@@ -234,7 +256,16 @@
       return '';
     }
 
+    if (host === 'jingxuan.douyin.com') {
+      var jx = path.match(/^\/m\/video\/(\d{10,25})\/?$/);
+      return jx ? 'https://www.douyin.com/video/' + jx[1] : '';
+    }
+
     if (/^(?:(?:www|m)\.)?(?:douyin|iesdouyin)\.com$/i.test(host)) {
+      if (/^(?:www\.)?iesdouyin\.com$/i.test(host)) {
+        var xg = path.match(/^\/xg\/video\/([1-9]\d{9,24})\/?$/);
+        if (xg) return 'https://www.douyin.com/video/' + xg[1];
+      }
       var dy = path.match(/^\/(?:share\/)?video\/(\d{10,25})\/?$/);
       if (dy) return 'https://www.douyin.com/video/' + dy[1];
       if (/^(?:(?:www|m)\.)?douyin\.com$/i.test(host) && !/^\/(?:share\/)?(?:video|note)(\/|$)/i.test(path)) {

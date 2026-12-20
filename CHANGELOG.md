@@ -2,6 +2,19 @@
 
 All notable changes to `vidleaf-open` are documented in this file.
 
+## [1.6.0] - 2026-12-20
+
+### Added
+- **Official Douyin, Xigua, Ximalaya, Filmot & bare YouTube URL aliases (`bookmarklet.js`, `vidleaf-open.user.js` & `obsidian/templater-vidleaf-note.md`)**:
+  - **Douyin Jingxuan & Xigua Video shares**: Recognizes `jingxuan.douyin.com/m/video/<10-25 digits>` and `iesdouyin.com/xg/video/<1-9><0-9>{9,24}` (across `iesdouyin.com` and `www.iesdouyin.com`), canonicalizing both to `https://www.douyin.com/video/<id>` and adding explicit `@match` rules in `vidleaf-open.user.js`.
+  - **Ximalaya Gatekeeper Podcast shares**: Recognizes `ximalaya.com/gatekeeper/podcast-share/sound/<1-9><0-9>{0,19}` (across `www.`, `m.`, `mobile.`, bare host, and `/jt/...` share wrappers) and canonicalizes to `https://www.ximalaya.com/sound/<id>`, while continuing to skip `/gatekeeper/podcast-share/album/<id>` album pages.
+  - **Filmot video wrappers & bare YouTube root IDs**: Recognizes `filmot.com/video/<11-char ID>` and `filmot.com/sidebyside/<11-char ID>` (across `filmot.com` and `www.filmot.com`, with explicit userscript `@match` rules and Podcast RSS exclusion) plus bare YouTube root paths `youtube.com/<11-char ID>` (`youtube.com`, `www.youtube.com`, `m.youtube.com` without `v=`, requiring at least one `[A-Z0-9_-]` so lowercase paths like `/feed` or `/preferences` never match), canonicalizing to `https://www.youtube.com/watch?v=<id>`.
+- **Damaged scheme, accidental host space & glued double-paste self-healing (`cleanPastedInput` in `bookmarklet.js` & `obsidian/templater-vidleaf-note.md`)**:
+  - Repairs clipped leading scheme prefixes (`ttps://`, `tps://`, `://` → `https://`; `ttp://` → `http://`) when the candidate resolves to a valid supported video, podcast, short link, or Podcast RSS URL.
+  - Repairs accidental horizontal spaces inside known video/podcast hostnames (`w w w.youtube.com/watch?v=...`, `https://www. bilibili.com/video/BV...`, `m. youtube.com/...`, `v. douyin.com/...`, `podcasts. apple.com/...`, `music. youtube.com/...`, `https://www.you tube.com/...`).
+  - Splits glued double-pasted URLs without whitespace (`https://...https://...`) so the first complete video or podcast URL is extracted cleanly without leaking `https://...` into the ID or query string.
+- **Expanded 6-language podcast, Ximalaya, CCTV & Bilibili guide documentation**: Synced companion [`vidleaf-mcp` `v1.4.0`](https://github.com/blackmirror69/vidleaf-mcp) references and added all 29 new 6-locale [Podcast Transcript Hub](https://vidleaf.app/en/podcast-transcript), [Ximalaya Transcript](https://vidleaf.app/en/ximalaya-transcript), [CCTV Video Transcript](https://vidleaf.app/en/cctv-video-transcript), [Search Bilibili Transcript](https://vidleaf.app/en/guides/search-bilibili-transcript), and Traditional Chinese comparison/course guide links across `README.md`, `README.zh-CN.md`, and `obsidian/`.
+
 ## [1.5.0] - 2026-12-13
 
 ### Added
