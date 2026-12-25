@@ -2,6 +2,25 @@
 
 All notable changes to `vidleaf-open` are documented in this file.
 
+## [1.7.0] - 2026-12-25
+
+### Added
+- **Xiaohongshu / RedNote `r.rednote.com/o/<id>` short links & `www.` host typo normalization (`bookmarklet.js`, `vidleaf-open.user.js` & `obsidian/templater-vidleaf-note.md`)**:
+  - Recognizes `r.rednote.com/o/<1-64 alphanumeric>` (with optional trailing `/`, including schemeless `(?:www.)?r.rednote.com/o/...`) across the bookmarklet, userscript, and Obsidian Templater note template, while excluding `r.rednote.com` from generic Podcast RSS fallback.
+  - Normalizes pasted mobile share host typos `www.r.rednote.com/o/<id>` and `www.rednote.com/o/<id>` (without custom port or credentials) to `https://r.rednote.com/o/<id>` in `cleanPastedInput`.
+- **Feishu safety interstitial redirector unwrapping (`cleanPastedInput` in `bookmarklet.js` & `obsidian/templater-vidleaf-note.md`)**:
+  - Unwraps single-hop `security.feishu.cn/link/safety?target=...` (and `/link/safety/`) safety interstitial URLs to supported video, short-link, and Podcast RSS destinations.
+- **X (Twitter) fullscreen `/status/<id>/mediaViewer` support (`vidleaf-open.user.js`, `bookmarklet.js` & `obsidian/templater-vidleaf-note.md`)**:
+  - Recognizes `/<user>|i/status/<id>/mediaViewer` fullscreen video viewer URLs and canonicalizes them to `https://x.com/i/status/<id>` so the **Open in Vidleaf** button and `Alt + V` / `Alt + Shift + V` shortcuts work seamlessly in fullscreen mode.
+- **TikTok / TikTok Lite app-promo filtering (`/tiktoklite`, `/download`)**:
+  - Filters out `tiktok.com/tiktoklite` and `tiktok.com/download` (across `tiktok.com`, `www.tiktok.com`, and `m.tiktok.com`) when multi-link mobile share text contains another HTTP candidate so the real video URL always wins, and returns empty on `/tiktoklite` and `/download` pages.
+- **Strict `BV1[0-9A-Za-z]{9}` Bilibili ID validation**:
+  - Tightens Bilibili BV matching from `BV[0-9A-Za-z]{10}` to `BV1[0-9A-Za-z]{9}` across `/video/BV1...`, `?bvid=BV1...`, `bilibili://video/BV1...`, and bare/inline `BV1...` extraction so non-`BV1` 12-character tokens (such as `BV2026ABCDEF` or `BVgFSbz6EAhr`) are never misclassified as Bilibili videos.
+- **Symmetric `vidleaf.app` & `getvidleaf.com` (`www.` / `m.`) self-link unwrapping (`cleanPastedInput`)**:
+  - Clicking the bookmarklet while browsing `vidleaf.app` or `getvidleaf.com` continues opening the `win.prompt(...)` input box cleanly (`resolvePageVideoUrl` returns `''`), while pasting any `vidleaf.app` or `getvidleaf.com` `/open?url=<inner>`, `/#/v/<key>` (or `/<locale>/#/v/<key>`), or domain-swapped link into `cleanPastedInput` symmetrically unwraps it back to the canonical upstream source URL (and excludes `getvidleaf.com` from Podcast RSS fallback).
+- **Expanded multilingual guide backlinks, `/about` entity links & `vidleaf-mcp` `v1.5.0` sync**:
+  - Synced companion [`vidleaf-mcp` `v1.5.0`](https://github.com/blackmirror69/vidleaf-mcp) references and added verified multilingual guide backlinks ([Compare Tools](https://vidleaf.app/en/guides/youtube-transcript-tools-comparison) across 6 locales, [Markdown Research Notes](https://vidleaf.app/en/guides/youtube-transcript-to-research-notes) across 4 locales, and [Bilingual Notes](https://vidleaf.app/en/guides/youtube-bilingual-notes) across EN/ZH/ES) plus bidirectional entity links to [About Vidleaf](https://vidleaf.app/en/about) (`/en/about` and `/about`).
+
 ## [1.6.0] - 2026-12-20
 
 ### Added

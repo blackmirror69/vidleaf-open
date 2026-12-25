@@ -1,28 +1,30 @@
 <%*
 /**
- * Vidleaf × Obsidian Templater Video & Podcast Citation Note (v1.6.0)
+ * Vidleaf × Obsidian Templater Video & Podcast Citation Note (v1.7.0)
  * Requires the Obsidian "Templater" community plugin.
- * Prompts for a URL, mobile share copy, bilibili:// / biliintl:// deep link, schemeless link, or BV/av ID across
- * YouTube (including bare /<id> & Filmot wrappers), Bilibili, TikTok, Vimeo, Facebook, X (Twitter), Douyin
- * (including jingxuan.douyin.com/m/video & iesdouyin.com/xg/video), Xiaohongshu, Xiaoyuzhou, Ximalaya
- * (including gatekeeper podcast-share tracks), Apple Podcasts, public Podcast RSS feeds, Toutiao / Xigua Video, and CCTV / CNTV.
+ * Prompts for a URL, mobile share copy, bilibili:// / biliintl:// deep link, schemeless link, or BV1.../av... ID across
+ * YouTube (including bare /<id> & Filmot wrappers), Bilibili, TikTok, Vimeo, Facebook, X (Twitter, including fullscreen /mediaViewer), Douyin
+ * (including jingxuan.douyin.com/m/video & iesdouyin.com/xg/video), Xiaohongshu (including r.rednote.com/o/<id>), Xiaoyuzhou, Ximalaya
+ * (including gatekeeper podcast-share tracks), Apple Podcasts, public Podcast RSS feeds, Toutiao / Xigua Video, and CCTV / CNTV,
+ * plus pasted vidleaf.app / getvidleaf.com self-links and Feishu safety redirectors.
  */
-function cleanPastedInput(raw) {
+function cleanPastedInput(raw, depth = 0) {
   const orig = String(raw || "").trim();
   if (!orig) return "";
   const hostRe = /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|bilibili\.com|bilibili\.tv|biliintl\.com|b23\.tv|bili\.im|bili2233\.cn|tiktok\.com|vm\.tiktok\.com|vt\.tiktok\.com|vimeo\.com|facebook\.com|fb\.watch|fb\.com|douyin\.com|iesdouyin\.com|xiaohongshu\.com|rednote\.com|xhslink\.com|xhslink\.cn|x\.com|twitter\.com|t\.co|xiaoyuzhoufm\.com|ximalaya\.com|xima\.tv|podcasts\.apple\.com|itunes\.apple\.com|toutiao\.com|ixigua\.com|cctv\.com|cntv\.cn)$/i;
-  const shortHostRe = /^(?:b23\.tv|bili\.im|bili2233\.cn|vm\.tiktok\.com|vt\.tiktok\.com|fb\.watch|v\.douyin\.com|t\.co|v\.ixigua\.com|(?:www\.)?(?:xhslink\.(?:com|cn)|xima\.tv))$/i;
+  const shortHostRe = /^(?:b23\.tv|bili\.im|bili2233\.cn|vm\.tiktok\.com|vt\.tiktok\.com|fb\.watch|v\.douyin\.com|t\.co|v\.ixigua\.com|r\.rednote\.com|(?:www\.)?(?:xhslink\.(?:com|cn)|xima\.tv))$/i;
+  const selfHostRe = /^(?:(?:www|m)\.)?(?:vidleaf\.app|getvidleaf\.com)$/i;
   const xSkipRe = /^(i|home|explore|search|notifications|messages|settings|compose|hashtag|tos|privacy|intent|share|safety|login|logout|signup|account|admin|api|static)$/i;
   const xmReservedRe = /^(sound|album|albums|zhubo|selfshare|channel|revision|m-revision|jt|mobile|mobile-playpage|v1|v2|v3|tracks|download|search|live|ting|my|discovery|explore)$/;
   const tailRe = /[\u2018-\u201d\uff0c\uff01\uff1f\uff1b\uff1a\uff08\uff09\uff3b\uff3d\uff5b\uff5d\uff5e\u3001-\u303f\u2600-\u27bf\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\ud800-\udfff]/;
   const gluedNextHttpRe = /[\u2018-\u201d\uff0c\uff01\uff1f\uff1b\uff1a\uff08\uff09\uff3b\uff3d\uff5b\uff5d\uff5e\u3001-\u303f\u2600-\u27bf\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\ud800-\udfff][^:/\\?=%&]*?(?=https?:\/\/)/i;
   const applePrefixRe = /^https?:\/\/(?:podcasts|itunes)\.apple\.com(?:\/[A-Za-z]{2})?\/podcast\/(?:[^/\s<>"'`\[\](){}?#]+\/)?id[1-9]\d{4,14}\/?/i;
-  const httpScanRe = /https?:\/\/(?:(?:podcasts|itunes)\.apple\.com(?:\/[A-Za-z]{2})?\/podcast\/(?:[^/\s<>"'`\[\](){}?#]+\/)?id[1-9]\d{4,14}\/?(?![0-9A-Za-z_/%-])(?:[?#][^\s<>"'`\[\](){}]*)?|(?:(?:www|m)\.)?douyin\.com\/(?!(?:share\/)?(?:video|note)(?:\/|[?#]|$))[^\s<>"'`\[\](){}?#]*\?(?:[^#\s<>"'`\[\](){}]*&)?modal_id=\d{10,25}(?!\d)[^#\s<>"'`\[\](){}]*(?:#[^\s<>"'`\[\](){}]*)?|[^\s<>"'`\[\](){}?#\u2018-\u201d\uff0c\uff01\uff1f\uff1b\uff1a\uff08\uff09\uff3b\uff3d\uff5b\uff5d\uff5e\u3001-\u303f\u2600-\u27bf\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\ud800-\udfff]*(?:[?#][^\s<>"'`\[\](){}]*)?)/gi;
+  const httpScanRe = /https?:\/\/(?:(?:podcasts|itunes)\.apple\.com(?:\/[A-Za-z]{2})?\/podcast\/(?:[^/\s<>"'`\[\](){}?#]+\/)?id[1-9]\d{4,14}\/?(?![0-9A-Za-z_/%-])(?:[?#][^\s<>"'`\[\](){}]*)?|(?:(?:www|m)\.)?(?:douyin\.com|vidleaf\.app|getvidleaf\.com)\/(?!(?:[a-z]{2}(?:-[A-Za-z]{2,4})?\/)?(?:share\/)?(?:video|note)(?:\/|[?#]|$))[^\s<>"'`\[\](){}?#]*\?(?:[^#\s<>"'`\[\](){}]*&)?modal_id=\d{10,25}(?!\d)[^#\s<>"'`\[\](){}]*(?:#[^\s<>"'`\[\](){}]*)?|[^\s<>"'`\[\](){}?#\u2018-\u201d\uff0c\uff01\uff1f\uff1b\uff1a\uff08\uff09\uff3b\uff3d\uff5b\uff5d\uff5e\u3001-\u303f\u2600-\u27bf\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\ud800-\udfff]*(?:[?#][^\s<>"'`\[\](){}]*)?)/gi;
   const trailPunctRe = /[.,;:!?]+$/;
-  const wwwM = "(?:(?:bilibili|youtube|douyin|xiaohongshu|rednote|facebook|fb|vimeo|tiktok|xiaoyuzhoufm|ximalaya|toutiao|ixigua|x|twitter)\\.com)";
-  const wwwCap = "(?:(?:bilibili|youtube|filmot|douyin|xiaohongshu|rednote|facebook|fb|vimeo|tiktok|xiaoyuzhoufm|ximalaya|toutiao|ixigua|x|twitter)\\.com|youtube-nocookie\\.com|bilibili\\.tv|biliintl\\.com|iesdouyin\\.com|xhslink\\.(?:com|cn)|xima\\.tv)";
-  const redirHosts = "(?:link\\.(?:wtturl\\.cn|zhihu\\.com|csdn\\.net|juejin\\.cn|jianshu\\.com)|c\\.pc\\.qq\\.com|weixin110\\.qq\\.com|(?:(?:www|m)\\.)?weibo\\.cn|(?:www\\.)?google\\.com|lm?\\.facebook\\.com|out\\.reddit\\.com|t\\.umblr\\.com|ref\\.gamer\\.com\\.tw)";
-  const bareHosts = "(?:(?:(?:www|m)\\.)?(?:bilibili|youtube|xiaoyuzhoufm|toutiao|ixigua)\\.com|music\\.youtube\\.com|(?:(?:www|m|mobile)\\.)?ximalaya\\.com|(?:www\\.)?xima\\.tv|(?:www\\.)?(?:youtube-nocookie|filmot)\\.com|(?:podcasts|itunes)\\.apple\\.com|v\\.ixigua\\.com|youtu\\.be|b23\\.tv|bili\\.im|bili2233\\.cn|(?:www\\.)?(?:bilibili\\.tv|biliintl\\.com)|(?:(?:v|www|m|jingxuan)\\.)?douyin\\.com|(?:(?:www|m)\\.)?iesdouyin\\.com|(?:(?:www|m)\\.)?(?:xiaohongshu|rednote)\\.com|(?:www\\.)?xhslink\\.(?:com|cn)|(?:(?:www|m|web|mbasic)\\.)?(?:facebook|fb)\\.com|fb\\.watch|(?:(?:www|m|player)\\.)?vimeo\\.com|(?:(?:www|m|vm|vt)\\.)?tiktok\\.com|(?:(?:www|m|mobile)\\.)?(?:x|twitter)\\.com|t\\.co|(?:[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?\\.)*(?:cctv\\.com|cntv\\.cn))";
+  const wwwM = "(?:(?:bilibili|youtube|douyin|xiaohongshu|rednote|facebook|fb|vimeo|tiktok|xiaoyuzhoufm|ximalaya|toutiao|ixigua|x|twitter)\\.com|vidleaf\\.app|getvidleaf\\.com)";
+  const wwwCap = "(?:(?:bilibili|youtube|filmot|douyin|xiaohongshu|rednote|facebook|fb|vimeo|tiktok|xiaoyuzhoufm|ximalaya|toutiao|ixigua|x|twitter)\\.com|vidleaf\\.app|getvidleaf\\.com|youtube-nocookie\\.com|bilibili\\.tv|biliintl\\.com|iesdouyin\\.com|xhslink\\.(?:com|cn)|r\\.rednote\\.com|xima\\.tv)";
+  const redirHosts = "(?:security\\.feishu\\.cn|link\\.(?:wtturl\\.cn|zhihu\\.com|csdn\\.net|juejin\\.cn|jianshu\\.com)|c\\.pc\\.qq\\.com|weixin110\\.qq\\.com|(?:(?:www|m)\\.)?weibo\\.cn|(?:www\\.)?google\\.com|lm?\\.facebook\\.com|out\\.reddit\\.com|t\\.umblr\\.com|ref\\.gamer\\.com\\.tw)";
+  const bareHosts = "(?:(?:(?:www|m)\\.)?(?:bilibili|youtube|xiaoyuzhoufm|toutiao|ixigua)\\.com|(?:(?:www|m)\\.)?(?:vidleaf\\.app|getvidleaf\\.com)|music\\.youtube\\.com|(?:(?:www|m|mobile)\\.)?ximalaya\\.com|(?:www\\.)?xima\\.tv|(?:www\\.)?(?:youtube-nocookie|filmot)\\.com|(?:podcasts|itunes)\\.apple\\.com|v\\.ixigua\\.com|youtu\\.be|b23\\.tv|bili\\.im|bili2233\\.cn|(?:www\\.)?(?:bilibili\\.tv|biliintl\\.com)|(?:(?:v|www|m|jingxuan)\\.)?douyin\\.com|(?:(?:www|m)\\.)?iesdouyin\\.com|(?:(?:www|m)\\.)?(?:xiaohongshu|rednote)\\.com|(?:www\\.)?(?:xhslink\\.(?:com|cn)|r\\.rednote\\.com)|(?:(?:www|m|web|mbasic)\\.)?(?:facebook|fb)\\.com|fb\\.watch|(?:(?:www|m|player)\\.)?vimeo\\.com|(?:(?:www|m|vm|vt)\\.)?tiktok\\.com|(?:(?:www|m|mobile)\\.)?(?:x|twitter)\\.com|t\\.co|(?:[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?\\.)*(?:cctv\\.com|cntv\\.cn))";
   const spWww = "w(?:[ \\t]*w){0,3}", sp3W = "w(?:[ \\t]*w){2}";
   const repPre = `(?:(?:${spWww}[ \\t]*\\.(?:[ \\t]+|/|\\.)?|${sp3W}(?:[ \\t]+|/)?|\\.)${wwwCap}|m[ \\t]*\\.(?:[ \\t]+|/)?${wwwM}|mobile[ \\t]*\\.[ \\t]*(?:x|twitter|ximalaya)\\.com|player[ \\t]*\\.[ \\t]*vimeo\\.com|(?:vm|vt)[ \\t]*\\.[ \\t]*tiktok\\.com|(?:podcasts|itunes)[ \\t]*\\.[ \\t]*apple\\.com|v[ \\t]*\\.[ \\t]*(?:douyin|ixigua)\\.com|music[ \\t]*\\.[ \\t]*youtube\\.com|jingxuan[ \\t]*\\.[ \\t]*douyin\\.com|(?:web|mbasic)[ \\t]*\\.[ \\t]*(?:facebook|fb)\\.com|${bareHosts})`;
   const exactHostRe = new RegExp(`^(?:(?:w{1,4}\\.)?${wwwCap}|m\\.${wwwM}|(?:web|mbasic)\\.(?:facebook|fb)\\.com|mobile\\.(?:x|twitter|ximalaya)\\.com|player\\.vimeo\\.com|(?:vm|vt)\\.tiktok\\.com|(?:podcasts|itunes)\\.apple\\.com|v\\.(?:douyin|ixigua)\\.com|jingxuan\\.douyin\\.com|music\\.youtube\\.com|youtu\\.be|b23\\.tv|bili\\.im|bili2233\\.cn|fb\\.watch|t\\.co|(?:(?:www|tv|app|v|m|news|sports|english)\\.)?(?:cctv\\.com|cntv\\.cn)|${redirHosts})$`, "i");
@@ -32,13 +34,23 @@ function cleanPastedInput(raw) {
   const spExpHostRe = /(^|[^A-Za-z0-9@:/\\?=#%.-])(https?:\/\/|\/\/)([A-Za-z0-9.-]+(?:[ \t]+[A-Za-z0-9.-]+){1,4})(?=[/?#])/gi;
   const repWwwRe = new RegExp(`(^|[^A-Za-z0-9@:/\\\\?=#%.-])(https?:\\/\\/|\\/\\/)?(?:${spWww}[ \\t]*\\.(?:[ \\t]+|/|\\.)?|${sp3W}(?:[ \\t]+|/)?|\\.)(?=${wwwCap}(?:[/?#]|$))`, "gi");
   const repSubRe = new RegExp(`(^|[^A-Za-z0-9@:/\\\\?=#%.-])((?:https?:\\/\\/|\\/\\/)?(?:m(?=[ \\t]*\\.(?:[ \\t]+|/)?${wwwM}(?:[/?#]|$))|mobile(?=[ \\t]*\\.[ \\t]*(?:x|twitter|ximalaya)\\.com(?:[/?#]|$))|player(?=[ \\t]*\\.[ \\t]*vimeo\\.com(?:[/?#]|$))|(?:vm|vt)(?=[ \\t]*\\.[ \\t]*tiktok\\.com(?:[/?#]|$))|(?:podcasts|itunes)(?=[ \\t]*\\.[ \\t]*apple\\.com(?:[/?#]|$))|v(?=[ \\t]*\\.[ \\t]*(?:douyin|ixigua)\\.com(?:[/?#]|$))|music(?=[ \\t]*\\.[ \\t]*youtube\\.com(?:[/?#]|$))|jingxuan(?=[ \\t]*\\.[ \\t]*douyin\\.com(?:[/?#]|$))|(?:web|mbasic)(?=[ \\t]*\\.[ \\t]*(?:facebook|fb)\\.com(?:[/?#]|$))))[ \\t]*\\.(?:[ \\t]+|/)?`, "gi");
-  const bareScanRe = new RegExp(`(?:^|[^A-Za-z0-9@:/\\\\?=#%.-])(?:\\/\\/)?((?:${bareHosts}|(?:feeds|rss|feed)\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+)\\/[^\\s]*)`, "i");
+  const bareScanRe = new RegExp(`(?:^|[^A-Za-z0-9@:/\\\\?=#%.-])(?:\\/\\/)?((?:${bareHosts}|${redirHosts}|(?:feeds|rss|feed)\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+)[/?#][^\\s]*)`, "i");
   const httpOnlyRe = /^(?:http|ttp|tp|p|htp|hhttp|hhtp|htpp|httpp)$/i;
   const clippedRe = /^(:\/\/|ttps:\/\/|tps:\/\/|ttp:\/\/)(?=[A-Za-z0-9])/i;
   const parsePart = (p) => {
     if (!p || !/^[1-9]\d{0,3}$/.test(p)) return "";
     const n = Number(p);
     return n >= 2 && n <= 1000 ? String(n) : "";
+  };
+  const isTikTokPromo = (rawUrl) => {
+    try {
+      const am = String(rawUrl || "").match(/^https?:\/\/([^/?#]+)/i);
+      if (!am || /[:@\\]/.test(am[1])) return false;
+      const u = new URL(rawUrl);
+      return /^(?:(?:www|m)\.)?tiktok\.com$/i.test(u.hostname) && /^\/(?:tiktoklite|download)\/?$/i.test(u.pathname || "/");
+    } catch (_) {
+      return false;
+    }
   };
   const resolveXmTrack = (path, params, depth = 0) => {
     const sm = path.match(/^\/(?:selfshare\/|gatekeeper\/podcast-share\/|[1-9]\d{0,19}\/)?sound\/([1-9]\d{0,19})\/?$/);
@@ -80,6 +92,10 @@ function cleanPastedInput(raw) {
         return "https://www.youtube.com/watch?v=" + ybm[1];
       }
     }
+    if (/^(?:(?:www|m|mobile)\.)?(?:x|twitter)\.com$/i.test(h)) {
+      const xmv = p.match(/^\/(?:i(?:\/web)?\/status|statuses|([A-Za-z0-9_]{1,15})\/status(?:es)?)\/([1-9]\d{0,19})\/mediaViewer\/?$/i);
+      if (xmv && (!xmv[1] || !xSkipRe.test(xmv[1]))) return "https://x.com/i/status/" + xmv[2];
+    }
     return "";
   };
   const parseRss = (cand) => {
@@ -91,7 +107,7 @@ function cleanPastedInput(raw) {
     if (!h || h === "localhost" || /\.(?:localhost|local|internal|arpa)$/.test(h) || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(h) || /^\d+$/.test(h.split(".").pop())) return "";
     const path = u.pathname || "/";
     const isXmRss = (h === "ximalaya.com" || h === "www.ximalaya.com") && /^\/album\/\d+\.xml$/i.test(path);
-    if (!isXmRss && (hostRe.test(h) || /(^|\.)(vidleaf\.app|downsub\.com|savesubs\.com|filmot\.com|pan\.quark\.cn|pan\.baidu\.com|alipan\.com|aliyundrive\.com|drive\.google\.com|idriveshare\.com|1drv\.ms|onedrive\.live\.com|dropbox\.com|mega\.nz|123pan\.com|weiyun\.com|115\.com|lanzou[a-z0-9]*\.com)$/i.test(h))) return "";
+    if (!isXmRss && (hostRe.test(h) || /(^|\.)(vidleaf\.app|getvidleaf\.com|downsub\.com|savesubs\.com|filmot\.com|pan\.quark\.cn|pan\.baidu\.com|alipan\.com|aliyundrive\.com|drive\.google\.com|idriveshare\.com|1drv\.ms|onedrive\.live\.com|dropbox\.com|mega\.nz|123pan\.com|weiyun\.com|115\.com|lanzou[a-z0-9]*\.com)$/i.test(h))) return "";
     if (!path || path === "/" || path.includes("://") || (u.search || "").includes("://") || /(?:^|\/)sitemap[^/]*\.xml$|\/(?:robots\.txt|opensearch\.xml|manifest\.xml|browserconfig\.xml|crossdomain\.xml)$/i.test(path)) return "";
     const ok = isXmRss || (/^(?:feeds|rss|feed)\./.test(h) && path.length > 1) ||
       (/^(?:www\.)?anchor\.fm$/.test(h) && /^\/s\/[^/]+\/podcast\/rss\/?$/i.test(path)) ||
@@ -116,19 +132,28 @@ function cleanPastedInput(raw) {
   };
   const isDirectVideo = (u) => {
     const h = (u.hostname || "").toLowerCase(), p = u.pathname || "/", q = u.searchParams;
-    if (shortHostRe.test(h)) return Boolean(p.replace(/^\/+|\/+$/g, ""));
+    if (shortHostRe.test(h)) return h === "r.rednote.com" ? /^\/o\/[A-Za-z0-9]{1,64}\/?$/.test(p) : Boolean(p.replace(/^\/+|\/+$/g, ""));
     if (canonicalDirect(h, p, q)) return true;
     if (h === "jingxuan.douyin.com" || /^(?:www\.)?filmot\.com$/i.test(h) || /^(?:(?:www|m|mobile)\.)?ximalaya\.com$/i.test(h)) return false;
     if (/(^|\.)(youtube\.com|youtube-nocookie\.com)$/i.test(h)) return ((p === "/watch" || p === "/watch/") && /^[A-Za-z0-9_-]{11}$/.test(q.get("v") || "") && !/^BV1[0-9A-Za-z]{8}$/.test(q.get("v") || "")) || /^\/(shorts|live|embed|v|e)\/[A-Za-z0-9_-]{11}\/?$/.test(p);
     if (h === "youtu.be") { const y = p.replace(/^\/+|\/+$/g, ""); return /^[A-Za-z0-9_-]{11}$/.test(y) && !/^BV1[0-9A-Za-z]{8}$/.test(y); }
-    if (/(^|\.)bilibili\.com$/i.test(h)) return /^\/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}\/)?(?:(?:bangumi\/play\/(?:ep|ss)|cheese\/play\/ep)[1-9]\d{0,19}|(?:video\/)?(?:BV[0-9A-Za-z]{10}|av[1-9]\d{0,19})(?:\/p=[1-9]\d{0,3})?)\/?$/i.test(p) || (/^\/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}\/)?(?:list\/watchlater|(?:festival|list|medialist|blackboard)\/)/i.test(p) && /^BV[0-9A-Za-z]{10}$/.test(q.get("bvid") || ""));
+    if (/(^|\.)bilibili\.com$/i.test(h)) {
+      if (q.getAll("p").length > 1) return false;
+      if (/^\/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}\/)?(?:bangumi\/play\/(?:ep|ss)|cheese\/play\/ep)[1-9]\d{0,19}\/?$/i.test(p)) return true;
+      const bm = p.match(/^\/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}\/)?(?:video\/)?(BV1[0-9A-Za-z]{9}|av[1-9]\d{0,19})(?:\/p=([1-9]\d{0,3}))?\/?$/i);
+      if (bm && (!/^bv/i.test(bm[1]) || bm[1].slice(0, 3) === "BV1")) {
+        const qp = q.get("p") || "", pr = bm[2] || qp;
+        return (!bm[2] || !qp || bm[2] === qp) && (!pr || pr === "1" || Boolean(parsePart(pr)));
+      }
+      return /^\/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}\/)?(?:list\/watchlater|(?:festival|list|medialist|blackboard)\/)/i.test(p) && /^BV1[0-9A-Za-z]{9}$/.test(q.get("bvid") || "");
+    }
     if (/(^|\.)(bilibili\.tv|biliintl\.com)$/i.test(h)) return /^(?:\/[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2})?\/video\/[1-9]\d{0,19}\/?$/.test(p);
-    if (/(^|\.)tiktok\.com$/i.test(h)) return !/^\/(?:@(?:[A-Za-z0-9._-]{1,64})?\/)?photo\/[1-9]\d{0,24}\/?$/.test(p) && !/^\/(?:@[A-Za-z0-9._-]{1,64}\/live|share\/live\/[1-9]\d{0,24}|live|music)(\/|$)/.test(p) && (/^\/(?:@(?:[A-Za-z0-9._-]{1,64})?\/video\/[1-9]\d{0,24}|share\/video\/[1-9]\d{0,24}|(?:embed(?:\/v2)?|player\/v1)\/[1-9]\d{0,24}|t\/[A-Za-z0-9_-]{1,64})\/?$/.test(p) || (h === "m.tiktok.com" && /^\/v\/[1-9]\d{0,24}(?:\.html)?\/?$/.test(p)));
+    if (/(^|\.)tiktok\.com$/i.test(h)) return !/^\/(?:tiktoklite|download)\/?$/i.test(p) && !/^\/(?:@(?:[A-Za-z0-9._-]{1,64})?\/)?photo\/[1-9]\d{0,24}\/?$/.test(p) && !/^\/(?:@[A-Za-z0-9._-]{1,64}\/live|share\/live\/[1-9]\d{0,24}|live|music)(\/|$)/.test(p) && (/^\/(?:@(?:[A-Za-z0-9._-]{1,64})?\/video\/[1-9]\d{0,24}|share\/video\/[1-9]\d{0,24}|(?:embed(?:\/v2)?|player\/v1)\/[1-9]\d{0,24}|t\/[A-Za-z0-9_-]{1,64})\/?$/.test(p) || (h === "m.tiktok.com" && /^\/v\/[1-9]\d{0,24}(?:\.html)?\/?$/.test(p)));
     if (/^(?:(?:www|m|player)\.)?vimeo\.com$/i.test(h)) return !q.has("h") && !/^\/(?:(?:video|videos|manage\/videos)\/)?[1-9]\d{0,19}\/[0-9a-fA-F]{6,64}\/?$/.test(p) && !/^\/(review|ondemand|event)(\/|$)/.test(p) && (h === "player.vimeo.com" ? /^\/video\/[1-9]\d{0,19}\/?$/.test(p) : /^\/(?:(?:video|videos|manage\/videos)\/|channels\/[A-Za-z0-9._-]{1,120}\/|groups\/[A-Za-z0-9._-]{1,120}\/videos\/|(?:album|showcase)\/[1-9]\d{0,19}\/video\/)?[1-9]\d{0,19}\/?$/.test(p));
     if (/^(?:(?:www|m|web|mbasic)\.)?(?:facebook|fb)\.com$/i.test(h)) return ((p === "/watch" || p === "/watch/" || p === "/video.php") && q.getAll("v").length === 1 && /^[1-9]\d{0,19}$/.test(q.get("v") || "")) || (p === "/story.php" && q.getAll("story_fbid").length === 1 && q.getAll("id").length === 1 && /^[1-9]\d{0,19}$/.test(q.get("story_fbid") || "") && /^[1-9]\d{0,19}$/.test(q.get("id") || "")) || /^\/(?:reels?|videos|(?:[A-Za-z0-9._~-]|%[0-9A-Fa-f]{2}){1,160}\/videos(?:\/(?:[A-Za-z0-9._~-]|%[0-9A-Fa-f]{2}){1,160})?)\/[1-9]\d{0,19}\/?$/.test(p) || /^\/share\/[vr]\/[A-Za-z0-9_-]{1,64}\/?$/.test(p);
     if (/^(?:(?:www|m)\.)?(?:douyin|iesdouyin)\.com$/i.test(h)) return /^\/(?:share\/)?video\/\d{10,25}\/?$/.test(p) || (/^(?:(?:www|m)\.)?douyin\.com$/i.test(h) && !/^\/(?:share\/)?(?:video|note)(\/|$)/i.test(p) && q.getAll("modal_id").length === 1 && /^\d{10,25}$/.test(q.get("modal_id") || ""));
     if (/^(?:(?:www|m)\.)?(?:xiaohongshu|rednote)\.com$/i.test(h)) return /^\/(?:explore|discovery\/item|user\/profile\/[0-9a-fA-F]{24})\/[0-9a-fA-F]{24}\/?$/.test(p);
-    if (/^(?:(?:www|m|mobile)\.)?(?:x|twitter)\.com$/i.test(h)) { const xm = p.match(/^\/(?:i(?:\/web)?\/status|statuses|([A-Za-z0-9_]{1,15})\/status(?:es)?)\/([1-9]\d{0,19})(?:\/(video|photo)\/([^/]*))?\/?$/i); return Boolean(xm && (!xm[1] || !xSkipRe.test(xm[1])) && xm[3] !== "photo" && !(xm[3] === "video" && !/^[1-4]$/.test(xm[4] || ""))); }
+    if (/^(?:(?:www|m|mobile)\.)?(?:x|twitter)\.com$/i.test(h)) { const xm = p.match(/^\/(?:i(?:\/web)?\/status|statuses|([A-Za-z0-9_]{1,15})\/status(?:es)?)\/([1-9]\d{0,19})(?:\/mediaViewer|\/(video|photo)\/([^/]*))?\/?$/i); const xk = xm && xm[3] ? xm[3].toLowerCase() : ""; return Boolean(xm && (!xm[1] || !xSkipRe.test(xm[1])) && xk !== "photo" && !(xk === "video" && !/^[1-4]$/.test(xm[4] || ""))); }
     if (/^(?:(?:www|m)\.)?xiaoyuzhoufm\.com$/i.test(h)) return /^\/episode\/[0-9a-fA-F]{24}\/?$/.test(p);
     if (/^(?:(?:www|m|mobile)\.)?ximalaya\.com$/i.test(h)) return Boolean(resolveXmTrack(p, q, 0));
     if (h === "podcasts.apple.com" || h === "itunes.apple.com") return /^(?:\/[A-Za-z]{2})?\/podcast\/(?:[^/?#\s<>"'`\[\](){}]+\/)?id[1-9]\d{4,14}\/?$/.test(p) && q.getAll("i").length === 1 && /^[1-9]\d{5,19}$/.test(q.get("i") || "");
@@ -177,13 +202,104 @@ function cleanPastedInput(raw) {
     const cq = trimQuery(rawUrl.slice(qIdx + 1)).replace(trailPunctRe, "");
     return cq ? rawUrl.slice(0, qIdx) + "?" + cq : rawUrl.slice(0, qIdx).replace(trailPunctRe, "");
   };
+  const unwrapSelf = (u) => {
+    if (depth || (u.protocol !== "http:" && u.protocol !== "https:") || u.username || u.password || u.port) return "";
+    const h = (u.hostname || "").toLowerCase();
+    if (!selfHostRe.test(h)) return "";
+    const p = u.pathname || "/", q = u.searchParams, frag = u.hash || "";
+    if (/^\/(?:(?:zh|en|es|ja|pt-br|zh-hant)\/?)?$/i.test(p) && frag.startsWith("#/v/")) {
+      const fk = frag.slice(4).split("?")[0];
+      let m;
+      if (fk.startsWith("youtube_") && /^[A-Za-z0-9_-]{11}$/.test(fk.slice(8)) && !/^BV1[0-9A-Za-z]{8}$/.test(fk.slice(8))) return "https://www.youtube.com/watch?v=" + fk.slice(8);
+      if ((m = fk.match(/^bilibili_(BV1[0-9A-Za-z]{9}|av[1-9]\d{0,19})(?:_p([1-9]\d{0,3}))?$/))) {
+        const bp = m[2] ? Number(m[2]) : 1;
+        return bp >= 1 && bp <= 1000 ? "https://www.bilibili.com/video/" + m[1] + (bp > 1 ? "?p=" + bp : "") : "";
+      }
+      if (/^bilibili_ep[1-9]\d{0,19}$/.test(fk)) return "https://www.bilibili.com/bangumi/play/" + fk.slice(9);
+      if (/^biliintl_[1-9]\d{0,19}$/.test(fk)) return "https://www.bilibili.tv/en/video/" + fk.slice(9);
+      if (/^douyin_\d{10,25}$/.test(fk)) return "https://www.douyin.com/video/" + fk.slice(7);
+      if (/^xiaohongshu_[0-9a-fA-F]{24}$/.test(fk)) return "https://www.xiaohongshu.com/explore/" + fk.slice(12).toLowerCase();
+      if (/^tiktok_[1-9]\d{0,24}$/.test(fk)) return "https://www.tiktok.com/@_/video/" + fk.slice(7);
+      if (/^vimeo_[1-9]\d{0,19}$/.test(fk)) return "https://vimeo.com/" + fk.slice(6);
+      if (/^facebook_[1-9]\d{0,19}$/.test(fk)) return "https://www.facebook.com/watch/?v=" + fk.slice(9);
+      if ((m = fk.match(/^x_([1-9]\d{0,19})(?:_p([2-4]))?$/))) return "https://x.com/i/status/" + m[1] + (m[2] ? "/video/" + m[2] : "");
+      if (/^xiaoyuzhou_[0-9a-fA-F]{24}$/.test(fk)) return "https://www.xiaoyuzhoufm.com/episode/" + fk.slice(11).toLowerCase();
+      if (/^ximalaya_[1-9]\d{0,19}$/.test(fk)) return "https://www.ximalaya.com/sound/" + fk.slice(9);
+      if ((m = fk.match(/^applepodcasts_([1-9]\d{4,14})_([1-9]\d{5,19})$/))) return "https://podcasts.apple.com/us/podcast/id" + m[1] + "?i=" + m[2];
+      if (/^toutiao_\d{10,25}$/.test(fk)) return "https://www.toutiao.com/video/" + fk.slice(8) + "/";
+      if (fk.startsWith("cctv_")) {
+        const ck = fk.slice(5);
+        if (/^VIDE[A-Za-z0-9]{10,40}$/.test(ck)) return "https://tv.cctv.com/v/v1/" + ck + ".html";
+        if (/^guid_[0-9a-f]{32}$/.test(ck)) return "https://app.cctv.com/special/m/livevod/index.html?guid=" + ck.slice(5);
+        if ((m = ck.match(/^(arti|articntv)_([a-z0-9]{1,24})_(\d{4})(\d{2})(\d{2})_(ARTI[A-Za-z0-9]{10,40})$/))) {
+          return "https://" + m[2] + "." + (m[1] === "arti" ? "cctv.com" : "cntv.cn") + "/" + m[3] + "/" + m[4] + "/" + m[5] + "/" + m[6] + ".shtml";
+        }
+      }
+      return "";
+    }
+    if (p === "/open" && q.getAll("url").length === 1) {
+      const rawIn = (q.get("url") || "").trim();
+      if (!rawIn || rawIn.length > 2048 || /^(?:https?:\/\/|\/\/)?(?:(?:www|m)\.)?(?:vidleaf\.app|getvidleaf\.com)(?:[/?#:]|$)/i.test(rawIn)) return "";
+      const cl = cleanPastedInput(rawIn, 1);
+      return /^https?:\/\//i.test(cl) && classify(cl, true).rank > 0 ? cl : "";
+    }
+    if (/^\/(?:[a-z]{2}(?:-[A-Za-z]{2,4})?\/)?watch\/?$/i.test(p)) {
+      const vs = q.getAll("v"), v0 = vs[0] || "";
+      if (/^[A-Za-z0-9_-]{11}$/.test(v0) && !/^BV1[0-9A-Za-z]{8}$/.test(v0)) return "https://www.youtube.com/watch?v=" + v0;
+      if (vs.length === 1 && /^[1-9]\d{9,19}$/.test(v0)) return "https://www.facebook.com/watch/?v=" + v0;
+      return "";
+    }
+    const ym = p.match(/^\/(?:[a-z]{2}(?:-[A-Za-z]{2,4})?\/)?(?:shorts|embed|live|v|e)\/([A-Za-z0-9_-]{11})\/?$/i);
+    if (ym && !/^BV1[0-9A-Za-z]{8}$/.test(ym[1])) return "https://www.youtube.com/watch?v=" + ym[1];
+    const tm = p.match(/^\/(?:en|zh|ja|pt-BR|zh-Hant|es)\/transcripts\/[a-z0-9]+(?:-[a-z0-9]+)*-([A-Za-z0-9_-]{11})\/?$/);
+    if (tm && !/^BV1[0-9A-Za-z]{8}$/.test(tm[1])) return "https://www.youtube.com/watch?v=" + tm[1];
+    const fbm = p.match(/^\/(?:[a-z]{2}(?:-[A-Za-z]{2,4})?\/)?(?:reel|[A-Za-z0-9._-]+\/videos)\/([1-9]\d{0,19})\/?$/);
+    if (fbm) return "https://www.facebook.com/watch/?v=" + fbm[1];
+    const fbs = p.match(/^\/(?:[a-z]{2}(?:-[A-Za-z]{2,4})?\/)?share\/([vr]\/[A-Za-z0-9_-]{1,64})\/?$/);
+    if (fbs) return "https://www.facebook.com/share/" + fbs[1] + "/";
+    const dym = p.match(/^\/(?:[a-z]{2}(?:-[A-Za-z]{2,4})?\/)?video\/(\d{18,25})\/?$/);
+    if (dym) return "https://www.douyin.com/video/" + dym[1];
+    const xhsm = p.match(/^\/(?:[a-z]{2}(?:-[A-Za-z]{2,4})?\/)?((?:explore|discovery\/item|user\/profile\/[0-9a-fA-F]{24})\/([0-9a-fA-F]{24}))\/?$/);
+    if (xhsm) return "https://www.xiaohongshu.com/" + xhsm[1].slice(0, -24) + xhsm[2].toLowerCase();
+    const ttm = p.match(/^\/(?:[a-z]{2}(?:-[A-Za-z]{2,4})?\/)?@(?:[A-Za-z0-9._-]{1,64})?\/video\/([1-9]\d{0,24})\/?$/);
+    if (ttm) return "https://www.tiktok.com/@_/video/" + ttm[1];
+    const xm = p.match(/^\/(?:i(?:\/web)?\/status|statuses|([A-Za-z0-9_]{1,15})\/status(?:es)?)\/([1-9]\d{0,19})(?:\/mediaViewer|\/(video|photo)\/([^/]*))?\/?$/i);
+    if (xm) {
+      const xk = (xm[3] || "").toLowerCase();
+      if ((!xm[1] || !xSkipRe.test(xm[1])) && xk !== "photo" && !(xk === "video" && !/^[1-4]$/.test(xm[4] || ""))) {
+        return "https://x.com/i/status/" + xm[2] + (xk === "video" && xm[4] !== "1" ? "/video/" + xm[4] : "");
+      }
+    }
+    const bSub = p.replace(/^\/[a-z]{2}(?:-[A-Za-z]{2,4})?(?=\/)/, "");
+    if (/^\/(?:video\/|bangumi\/play\/|cheese\/play\/|festival\/|list\/|medialist\/|blackboard\/)/.test(bSub) || /^\/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}\/)?(?:video\/)?(?:BV1[0-9A-Za-z]{9}|av[1-9]\d{0,19})(?:\/p=[1-9]\d{0,3})?\/?$/.test(p)) {
+      if (q.getAll("p").length > 1) return "";
+      const bg = bSub.match(/^\/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}\/)?((?:bangumi\/play\/(?:ep|ss)|cheese\/play\/ep)[1-9]\d{0,19})\/?$/i);
+      if (bg) return "https://www.bilibili.com/" + bg[1].toLowerCase();
+      let bvm = bSub.match(/^\/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}\/)?(?:video\/)?(BV1[0-9A-Za-z]{9}|av[1-9]\d{0,19})(?:\/p=([1-9]\d{0,3}))?\/?$/i);
+      if (bvm && /^bv/i.test(bvm[1]) && bvm[1].slice(0, 3) !== "BV1") bvm = null;
+      const rawBid = bvm ? bvm[1] : (/^\/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}\/)?(?:list\/watchlater|(?:festival|list|medialist|blackboard)\/)/i.test(bSub) && /^BV1[0-9A-Za-z]{9}$/.test(q.get("bvid") || "") ? q.get("bvid") : "");
+      if (!rawBid) return "";
+      const bvid = rawBid.slice(0, 2).toLowerCase() === "bv" ? "BV" + rawBid.slice(2) : "av" + rawBid.slice(2);
+      const pathP = bvm && bvm[2] ? bvm[2] : "", queryP = q.get("p") || "";
+      if (pathP && queryP && pathP !== queryP) return "";
+      const pRaw = pathP || queryP, ep = parsePart(pRaw);
+      if (pRaw && pRaw !== "1" && !ep) return "";
+      return "https://www.bilibili.com/video/" + bvid + (ep ? "?p=" + ep : "");
+    }
+    if (!/^\/(?:[a-z]{2}(?:-[A-Za-z]{2,4})?\/)?(?:open(?:\/|$)|watch(?:\/|$)|(?:share\/)?(?:video|note)(?:\/|$))/i.test(p)) {
+      const mds = q.getAll("modal_id");
+      if (mds.length === 1 && /^\d{10,25}$/.test(mds[0])) return "https://www.douyin.com/video/" + mds[0];
+    }
+    return "";
+  };
   const unwrapRedir = (rawUrl) => {
     try {
       const u = new URL(rawUrl);
       if ((u.protocol !== "http:" && u.protocol !== "https:") || u.username || u.password || u.port) return "";
       const h = (u.hostname || "").toLowerCase(), p = u.pathname || "/";
       let keys = null;
-      if (/^link\.(?:wtturl\.cn|zhihu\.com|juejin\.cn)$/.test(h) || h === "c.pc.qq.com" || h === "weixin110.qq.com") keys = ["target", "url", "pfurl", "u"];
+      if (h === "security.feishu.cn" && /^\/link\/safety\/?$/.test(p)) keys = ["target"];
+      else if (/^link\.(?:wtturl\.cn|zhihu\.com|juejin\.cn)$/.test(h) || h === "c.pc.qq.com" || h === "weixin110.qq.com") keys = ["target", "url", "pfurl", "u"];
       else if (h === "link.csdn.net") keys = ["target", "url"];
       else if (h === "link.jianshu.com") keys = ["t", "target", "url"];
       else if (/^(?:(?:www|m)\.)?weibo\.cn$/.test(h) && /^\/sinaurl\/?$/.test(p)) keys = ["u", "url", "target", "pfurl"];
@@ -198,7 +314,13 @@ function cleanPastedInput(raw) {
       if (vals.length !== 1 || !/^https?:\/\//i.test(vals[0])) return "";
       const inner = trimUrlTail(vals[0]), rss = parseRss(inner);
       if (rss) return rss;
-      return isDirectVideo(new URL(inner)) ? inner : "";
+      const am = inner.match(/^https?:\/\/([^/?#]+)/i);
+      if (!am || /[:@\\]/.test(am[1])) return "";
+      const iu = new URL(inner);
+      if (iu.username || iu.password || iu.port) return "";
+      const ih = (iu.hostname || "").toLowerCase();
+      if ((ih === "www.r.rednote.com" || ih === "www.rednote.com") && /^\/o\/[A-Za-z0-9]{1,64}\/?$/.test(iu.pathname || "")) return inner;
+      return isDirectVideo(iu) ? inner : "";
     } catch (_) { return ""; }
   };
   const splitGluedHttp = (rawTok) => {
@@ -209,7 +331,7 @@ function cleanPastedInput(raw) {
     }
     if (!cuts.length) return [trimUrlTail(rawTok)];
     const first = trimUrlTail(rawTok.slice(0, cuts[0]));
-    if (classify(first).rank === 2) {
+    if (classify(first).rank === 2 || isTikTokPromo(first)) {
       const pieces = [first];
       for (let i = 0; i < cuts.length; i++) {
         const seg = trimUrlTail(rawTok.slice(cuts[i], i + 1 < cuts.length ? cuts[i + 1] : rawTok.length));
@@ -243,17 +365,28 @@ function cleanPastedInput(raw) {
     }
     return out;
   };
-  const classify = (rawCand) => {
-    const cand = unwrapRedir(rawCand) || rawCand, rss = parseRss(cand);
+  const classify = (rawCand, noSelf = false) => {
+    const cand = unwrapRedir(rawCand) || rawCand;
+    if (isTikTokPromo(cand)) return { url: cand, rank: 0 };
+    const rss = parseRss(cand);
     if (rss) return { url: rss, rank: 2 };
     try {
       const am = cand.match(/^https?:\/\/([^/?#]+)/i);
       if (!am || /[:@\\]/.test(am[1])) return { url: cand, rank: 0 };
-      const u = new URL(cand), h = (u.hostname || "").toLowerCase();
-      const canon = canonicalDirect(h, u.pathname || "/", u.searchParams);
+      const u = new URL(cand), h = (u.hostname || "").toLowerCase(), p = u.pathname || "/";
+      const selfTarget = noSelf ? "" : unwrapSelf(u);
+      if (selfTarget) return { url: selfTarget, rank: 2 };
+      if (h === "www.r.rednote.com" || h === "www.rednote.com") {
+        const rnm = p.match(/^\/o\/([A-Za-z0-9]{1,64})\/?$/);
+        if (rnm) return { url: "https://r.rednote.com/o/" + rnm[1], rank: 2 };
+      }
+      const canon = canonicalDirect(h, p, u.searchParams);
       if (canon) return { url: canon, rank: 2 };
-      if (isDirectVideo(u)) return { url: cand, rank: 2 };
-      if (hostRe.test(h)) return { url: cand, rank: 1 };
+      if (isDirectVideo(u)) {
+        if (h === "r.rednote.com") return { url: "https://r.rednote.com" + p.replace(/\/$/, ""), rank: 2 };
+        return { url: cand, rank: 2 };
+      }
+      if (hostRe.test(h) && h !== "www.r.rednote.com") return { url: cand, rank: 1 };
     } catch (_) {}
     return { url: cand, rank: 0 };
   };
@@ -291,8 +424,8 @@ function cleanPastedInput(raw) {
   };
   const bgm = orig.match(/(?:bilibili|biliintl):\/\/bangumi\/season\/(ep[1-9]\d{0,19})\/?/i);
   if (bgm) return "https://www.bilibili.com/bangumi/play/ep" + bgm[1].slice(2);
-  const dm = orig.match(/(?:bilibili|biliintl):\/\/video\/(BV[0-9A-Za-z]{10}|av[1-9]\d{0,19}|[1-9]\d{0,19})(?:[/?#]([A-Za-z0-9\-._~:/?#@!$&*+,;=%]*))?/i);
-  if (dm) {
+  const dm = orig.match(/(?:bilibili|biliintl):\/\/video\/(BV1[0-9A-Za-z]{9}|av[1-9]\d{0,19}|[1-9]\d{0,19})(?:[/?#]([A-Za-z0-9\-._~:/?#@!$&*+,;=%]*))?/i);
+  if (dm && (!/^bv/i.test(dm[1]) || dm[1].slice(0, 3) === "BV1")) {
     const low = dm[1].toLowerCase();
     const vid = low.startsWith("bv") ? "BV" + dm[1].slice(2) : (low.startsWith("av") ? "av" + dm[1].slice(2) : "av" + dm[1]);
     const qs = dm[2] ? dm[2].replace(trailPunctRe, "").split("#")[0].replace(/^[/?]+/, "") : "";
@@ -312,8 +445,12 @@ function cleanPastedInput(raw) {
     return "https://www.bilibili.com/video/" + vid + (ep ? "?p=" + ep : "");
   }
   const text = repairPastedText(orig);
-  const cands = scanHttp(text);
+  let cands = scanHttp(text);
   if (cands.length) {
+    if (cands.length > 1) {
+      const nonPromo = cands.filter((c) => !isTikTokPromo(c));
+      if (nonPromo.length) cands = nonPromo;
+    }
     let best1 = "", first = "";
     for (const c of cands) {
       const info = classify(c);
@@ -331,7 +468,7 @@ function cleanPastedInput(raw) {
       if (bInfo.rank > 0) return bInfo.url;
     }
   }
-  const bv = orig.match(/(?:^|[^A-Za-z0-9])(BV[0-9A-Za-z]{10})(?:(?:\/p=|[?&]p=)([1-9]\d{0,3}))?(?![A-Za-z0-9])/);
+  const bv = orig.match(/(?:^|[^A-Za-z0-9])(BV1[0-9A-Za-z]{9})(?:(?:\/p=|[?&]p=)([1-9]\d{0,3}))?(?![A-Za-z0-9])/);
   if (bv) {
     const ep = parsePart(bv[2]);
     return "https://www.bilibili.com/video/" + bv[1] + (ep ? "?p=" + ep : "");
@@ -372,7 +509,8 @@ try {
     if (bg) {
       directSwapUrl = "https://www.vidleaf.app/" + bg[1].toLowerCase();
     } else {
-      const bvm = parsed.pathname.match(/^\/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}\/)?(?:video\/)?(BV[A-Za-z0-9]{10}|av[1-9]\d{0,19})(?:\/p=([1-9]\d{0,3}))?\/?$/i);
+      let bvm = parsed.pathname.match(/^\/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}\/)?(?:video\/)?(BV1[0-9A-Za-z]{9}|av[1-9]\d{0,19})(?:\/p=([1-9]\d{0,3}))?\/?$/i);
+      if (bvm && /^bv/i.test(bvm[1]) && bvm[1].slice(0, 3) !== "BV1") bvm = null;
       if (bvm) {
         const bv = bvm[1].slice(0, 2).toLowerCase() === "bv" ? "BV" + bvm[1].slice(2) : "av" + bvm[1].slice(2);
         const p = bvm[2] || parsed.searchParams.get("p");
@@ -384,10 +522,11 @@ try {
       }
     }
   } else if (/(^|\.)(x|twitter)\.com$/i.test(host)) {
-    const xm = parsed.pathname.match(/^\/(?:i(?:\/web)?\/status|statuses|([A-Za-z0-9_]{1,15})\/status(?:es)?)\/([1-9]\d{0,19})(?:\/(video|photo)\/([^/]*))?\/?$/i);
-    if (xm && (!xm[1] || !xSkip.test(xm[1])) && xm[3] !== "photo" && !(xm[3] === "video" && !/^[1-4]$/.test(xm[4] || ""))) {
+    const xm = parsed.pathname.match(/^\/(?:i(?:\/web)?\/status|statuses|([A-Za-z0-9_]{1,15})\/status(?:es)?)\/([1-9]\d{0,19})(?:\/mediaViewer|\/(video|photo)\/([^/]*))?\/?$/i);
+    const xk = xm && xm[3] ? xm[3].toLowerCase() : "";
+    if (xm && (!xm[1] || !xSkip.test(xm[1])) && xk !== "photo" && !(xk === "video" && !/^[1-4]$/.test(xm[4] || ""))) {
       const handle = xm[1] && xm[1].toLowerCase() !== "i" ? xm[1] : null;
-      const vSuffix = xm[3] === "video" && xm[4] !== "1" ? "/video/" + xm[4] : "";
+      const vSuffix = xk === "video" && xm[4] !== "1" ? "/video/" + xm[4] : "";
       directSwapUrl = handle
         ? `https://vidleaf.app/${handle}/status/${xm[2]}${vSuffix}`
         : `https://vidleaf.app/i/status/${xm[2]}${vSuffix}`;

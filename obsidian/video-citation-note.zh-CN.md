@@ -11,7 +11,7 @@ tags:
   - source/video
   - vidleaf
 ---
-<!-- Vidleaf × Obsidian 视频与播客引文笔记模板 (v1.6.0) — https://github.com/blackmirror69/vidleaf-open -->
+<!-- Vidleaf × Obsidian 视频与播客引文笔记模板 (v1.7.0) — https://github.com/blackmirror69/vidleaf-open -->
 
 # {{title}}
 
