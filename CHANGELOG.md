@@ -2,6 +2,24 @@
 
 All notable changes to `vidleaf-open` are documented in this file.
 
+## [1.8.0] - 2026-12-29
+
+### Added
+- **CCTV `*.cctv.cn` domain & `articctvcn_` self-link support (`bookmarklet.js`, `vidleaf-open.user.js` & `obsidian/templater-vidleaf-note.md`)**:
+  - Added explicit `@match *://*.cctv.cn/*` in `vidleaf-open.user.js` and accepted `(?:cctv\.(?:com|cn)|cntv\.cn)` across host matchers, schemeless bare-host scanners, paste-repair host allowlists, Podcast RSS exclusions, and `ARTI` subdomain validation (`^[a-z0-9]{1,24}\.(?:cctv\.(?:com|cn)|cntv\.cn)$`), plus `#/v/cctv_articctvcn_...` self-link unwrapping alongside `arti_` and `articntv_`.
+- **Ximalaya mobile track & share URL resolution (`resolveXimalayaTrack`)**:
+  - Recognizes `/m-revision/(?:common|page)/track(?:/v[123])?/<id>`, `/mobile-playpage/track/<id>(/<slug>)?` (rejecting `..` dot-segments and whitespace/control characters), and query-based mobile track shares (`/mobile/v1/track/share/content`, `/m-revision/(?:common|page)/track(?:/v[123])?`, `/revision/track` with a single valid `trackId=<1-9><0-9>{0,19}`), plus mixed-case category slugs with case-insensitive reserved slug exclusion (`gatekeeper`, `page`, `common`, etc.), canonicalizing all to `https://www.ximalaya.com/sound/<id>`.
+- **Xiaohongshu / RedNote locale-prefixed paths**:
+  - Accepts optional BCP-47 locale prefixes (`/(?:[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}/)?`) before `/explore/<24hex>`, `/discovery/item/<24hex>`, and `/user/profile/<24hex>/<24hex>` on `xiaohongshu.com` and `rednote.com`.
+- **Short-link glued encoded-space, NBSP & ideographic-space tail stripping (`trimGluedUrlTail`)**:
+  - Strips trailing `(%20|%c2%a0|%e3%80%80|%09|%0a|%0d|\u00a0|\u3000).*` captions glued onto supported short-link paths (`vt.tiktok.com`, `vm.tiktok.com`, `v.douyin.com`, `fb.watch`, `xima.tv`, `v.ixigua.com`, `b23.tv`, `bili2233.cn`, `bili.im`, `t.co`, `xhslink.com`, `xhslink.cn`, `r.rednote.com/o/`, `www.rednote.com/o/`) when the tail contains no nested `://` or `https?%3a%2f%2f`.
+- **Bilibili wrapper domain unwrapping & glued `BV1...https://...` split**:
+  - Unwraps `downsub.com`, `savesubs.com`, and `bilibilivideosdownloader.com` (`www.` optional) `/BV1[0-9A-Za-z]{9}`, `/video/BV1[0-9A-Za-z]{9}`, and `?url=BV1...` or `?url=https://www.bilibili.com/video/BV1...` (preserving valid `?p=2..1000`, while excluding `bilibilivideosdownloader.com` from Podcast RSS), and splits glued `BV1[0-9A-Za-z]{9}(?=https?://)` tokens in pasted text.
+- **Bilibili dynamic/text post exclusion & `?start=` / `#t=` timestamp inheritance**:
+  - Explicitly excludes `t.bilibili.com` and `bilibili.com/(?:<locale>/)?(?:opus|dynamic|v/opus|h5/dynamic(?:/detail)?)(?:/<id>)?` dynamic/text posts (unless `?bvid=BV1...` is present) so `vidleaf-open.user.js` never shows a floating pill on non-video dynamic posts, and inherits valid `?start=<seconds>` or `#t=<seconds|1m2s>` timestamps as `t=` on YouTube and Bilibili links when `?t=` is absent.
+- **Ecosystem cross-linking (`Vidleaf Video Reader` Chrome extension, `vidleaf-mcp` `v1.6.0` & compliance backlinks)**:
+  - Added **Option 6: Official Minimal-Permission Chrome Extension** ([Vidleaf Video Reader](https://chromewebstore.google.com/detail/vidleaf-video-reader/hodadogncffpjilbkdaghpaoafmklfdc) — `activeTab` + `contextMenus` only, zero `<all_urls>` host permissions or page-script injection), bumped companion [`vidleaf-mcp` `v1.6.0`](https://github.com/blackmirror69/vidleaf-mcp) references, and added canonical [Privacy Policy](https://vidleaf.app/en/privacy) & [Content Rules](https://vidleaf.app/en/content-rules) links.
+
 ## [1.7.0] - 2026-12-25
 
 ### Added
